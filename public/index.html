@@ -1429,6 +1429,22 @@ body.menu-open{overflow:hidden}
   .aiwin.js-live .beat.active,#mmenu.open{animation:none!important}
   .mm-panel{transition:none}
 }
+
+/* --- GitHub links: header icon, menu item, footer pill (X comes later) --- */
+.gh-head{display:grid;place-items:center;width:40px;height:40px;flex:none;border:1px solid var(--line);
+  border-radius:8px;color:var(--text2);text-decoration:none;background:rgba(255,255,255,.03);
+  transition:color .2s,border-color .2s,background .2s,transform .2s cubic-bezier(.2,.8,.2,1)}
+.gh-head:hover{color:#fff;border-color:rgba(127,227,176,.55);background:rgba(127,227,176,.09);transform:translateY(-2px)}
+.gh-head:active{transform:none}
+.foot-grid a.foot-gh{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:11px 18px 11px 14px;
+  border:1px solid rgba(0,0,0,.16);border-radius:999px;background:#fff;color:#111;font-size:13.5px;font-weight:600;
+  font-family:var(--mono);letter-spacing:-.01em;box-shadow:0 1px 2px rgba(10,40,25,.05),0 14px 28px -20px rgba(10,40,25,.35);
+  transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,color .2s,box-shadow .2s}
+.foot-grid a.foot-gh:hover{transform:translateY(-2px);border-color:rgba(10,122,75,.5);color:#075c38;
+  box-shadow:0 1px 2px rgba(10,40,25,.05),0 18px 32px -18px rgba(10,80,50,.45)}
+.foot-gh .gh-ext{color:#999;font-size:12px}
+@media(max-width:1180px){nav.main a{padding:0 12px}nav.main a::after{left:12px;right:12px}}
+@media(max-width:640px){.gh-head{display:none}}
 </style>
 </head>
 <body>
@@ -1485,6 +1501,7 @@ body.menu-open{overflow:hidden}
       <a href="#features">Features</a><a href="#quickstart">Docs</a><a href="#faq">FAQ</a>
     </nav>
     <div class="hact">
+      <a class="gh-head" href="https://github.com/quiverline" target="_blank" rel="noopener" aria-label="Quiverline on GitHub" title="Quiverline on GitHub"><svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
       <button class="wallet" id="walletBtn" type="button">Connect wallet</button>
       <a class="btn solid" href="#setup">Set up your agent</a>
       <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -1534,6 +1551,7 @@ body.menu-open{overflow:hidden}
             <a class="mm-item" href="#setup"><span class="mm-ico" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-5 6 5 6M16 6l5 6-5 6"/></svg></span><span class="mm-tx"><span class="mm-tt"><b>Install MCP</b><span class="mm-b live">Live</span></span><span class="mm-d">Name your agent, pick limits, copy the config</span></span></a>
             <a class="mm-item" href="#tools"><span class="mm-ico" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M16.5 13v7M13 16.5h7"/></svg></span><span class="mm-tx"><span class="mm-tt"><b>Tools</b><span class="mm-b live">Live</span></span><span class="mm-d">Twelve read-only tools on the live endpoint, runnable here</span></span></a>
             <a class="mm-item" href="#quickstart"><span class="mm-ico" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg></span><span class="mm-tx"><span class="mm-tt"><b>Quickstart</b><span class="mm-b live">Live</span></span><span class="mm-d">Claude, Cursor, ChatGPT, VS Code and raw curl</span></span></a>
+            <a class="mm-item" href="https://github.com/quiverline" target="_blank" rel="noopener"><span class="mm-ico" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></span><span class="mm-tx"><span class="mm-tt"><b>GitHub</b><span class="mm-b live">Live</span></span><span class="mm-d">github.com/quiverline — the MCP server and this site, in the open</span></span></a>
             <a class="mm-item" href="#docs"><span class="mm-ico" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14M5 4v16M5 20h14"/><path d="M9 9h10M9 13h7M9 17h4"/></svg></span><span class="mm-tx"><span class="mm-tt"><b>Skill &amp; rules</b><span class="mm-b live">Live</span></span><span class="mm-d">A rules file your agent can carry today</span></span></a>
             <a class="mm-item" href="#status"><span class="mm-ico" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></span><span class="mm-tx"><span class="mm-tt"><b>Status</b><span class="mm-b live">Live</span></span><span class="mm-d">RPC, indexer and MCP endpoint, checked in your browser</span></span></a>
             <a class="mm-item" href="#faq"><span class="mm-ico" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.6 2.6 0 1 1 12 12.5v1.5M12 17.4v.1"/></svg></span><span class="mm-tx"><span class="mm-tt"><b>FAQ</b><span class="mm-b live">Live</span></span><span class="mm-d">Straight answers about what's real and what isn't</span></span></a>
@@ -2420,6 +2438,7 @@ body.menu-open{overflow:hidden}
           <span>Quiverline</span>
         </a>
         <p class="foot-tag">The MCP control layer for AI agents on Robinhood Chain and Pons. Your agent fills the quiver. You release the arrow.</p>
+        <a class="foot-gh" href="https://github.com/quiverline" target="_blank" rel="noopener"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>github.com/quiverline<span class="gh-ext" aria-hidden="true">↗</span></a>
       </div>
       <div>
         <h4>Product</h4>
@@ -2437,6 +2456,7 @@ body.menu-open{overflow:hidden}
         <a href="#quickstart">Quickstart</a>
         <a href="#tools">Tool catalog</a>
         <a href="#features">Feature status</a>
+        <a href="https://github.com/quiverline" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
       </div>
       <div>
         <h4>Trust</h4>
@@ -2449,7 +2469,7 @@ body.menu-open{overflow:hidden}
         <a href="#faq">FAQ</a>
       </div>
     </div>
-    <p class="foot-note">Quiverline is an independent project for Robinhood Chain (4663) and isn't affiliated with Robinhood or Pons. Guard scores are estimates from public indexer data, not audits, and nothing here is financial advice. The hosted MCP endpoint is live with twelve read-only tools and can't sign, send or approve anything; policy enforcement, the agent wallet and the automation features are in preview or planned, as labeled; the wallet connect on this page is read-only and can't transact. $QUIVERLINE doesn't exist yet — any token using the name today is fake. Quiverline's official domain is quiverline.xyz; there's no social account yet, so this page doesn't link to one. Verify by contract address, never by name or ticker.</p>
+    <p class="foot-note">Quiverline is an independent project for Robinhood Chain (4663) and isn't affiliated with Robinhood or Pons. Guard scores are estimates from public indexer data, not audits, and nothing here is financial advice. The hosted MCP endpoint is live with twelve read-only tools and can't sign, send or approve anything; policy enforcement, the agent wallet and the automation features are in preview or planned, as labeled; the wallet connect on this page is read-only and can't transact. $QUIVERLINE doesn't exist yet — any token using the name today is fake. Quiverline's official domain is quiverline.xyz and its code lives at github.com/quiverline; there's no X account yet, so this page doesn't link to one. Verify by contract address, never by name or ticker.</p>
     <svg class="foot-range" viewBox="0 0 1136 92" fill="none" aria-hidden="true">
       <defs><linearGradient id="fArc" x1="10" y1="80" x2="1120" y2="40" gradientUnits="userSpaceOnUse">
         <stop offset="0" stop-color="#FF6A2B"/><stop offset=".4" stop-color="#0A7A4B"/><stop offset="1" stop-color="#0A7A4B" stop-opacity=".15"/>
