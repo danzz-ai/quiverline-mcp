@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiverline MCP</title>
+<style>
+  body{margin:0;background:#07090c;color:#e8f2ec;font-family:ui-monospace,Menlo,Consolas,monospace;display:grid;place-items:center;min-height:100vh;padding:24px;box-sizing:border-box}
+  main{max-width:640px;width:100%}
+  h1{font-size:28px;margin:0 0 8px} p{color:#9db4a8;line-height:1.6}
+  code{background:#10161c;border:1px solid #1e2b33;border-radius:8px;padding:2px 8px;color:#7ef0c1;word-break:break-all}
+  ul{line-height:1.9;color:#cfe3d8}
+</style>
+</head>
+<body>
+<main>
+  <h1>Quiverline MCP</h1>
+  <p>Read-only MCP server for Robinhood Chain (4663) + Pons. Your agent reads, risk-checks and simulates — nothing signs without you. This server never accepts private keys and never sends transactions.</p>
+  <p>Endpoint: <code id="ep">/mcp</code></p>
+  <p>Tools:</p>
+  <ul>
+    <li>chain_status · guard_check · token_intel · most_traded</li>
+    <li>launches_feed · creator_fees · fee_calculator · wallet_profile</li>
+    <li>quote_simulate · copycat_check · risk_check · token_search</li>
+  </ul>
+  <p>$QUIVERLINE is coming soon on Pons. No CA yet — anything claiming otherwise is not us.</p>
+</main>
+<script>document.getElementById('ep').textContent = location.origin + '/mcp';</script>
+</body>
+</html>
