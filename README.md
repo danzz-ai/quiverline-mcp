@@ -15,7 +15,7 @@
 Your AI agent prepares and explains. You set the limits. You sign. Quiverline gives any MCP client live Pons market data, token risk checks, exact creator-fee math, and plain-words transaction verdicts — and holds **no keys**: every signature stays in your own wallet.
 
 ```
-https://quiverline-mcp.vercel.app/mcp
+https://quiverline.xyz/mcp
 ```
 
 No account. No API key. Nothing to install.
@@ -33,19 +33,19 @@ No account. No API key. Nothing to install.
 **Claude Code**
 
 ```bash
-claude mcp add --transport http quiverline https://quiverline-mcp.vercel.app/mcp
+claude mcp add --transport http quiverline https://quiverline.xyz/mcp
 ```
 
 **Cursor** — `.cursor/mcp.json`
 
 ```json
-{ "mcpServers": { "quiverline": { "url": "https://quiverline-mcp.vercel.app/mcp" } } }
+{ "mcpServers": { "quiverline": { "url": "https://quiverline.xyz/mcp" } } }
 ```
 
 **VS Code** — `.vscode/mcp.json`
 
 ```json
-{ "servers": { "quiverline": { "type": "http", "url": "https://quiverline-mcp.vercel.app/mcp" } } }
+{ "servers": { "quiverline": { "type": "http", "url": "https://quiverline.xyz/mcp" } } }
 ```
 
 Then ask:
@@ -119,7 +119,7 @@ Issues and pull requests are welcome. Keep the read-only boundary: no tool may s
 ## Community
 
 - GitHub: [@quiverline](https://github.com/quiverline)
-- MCP: `https://quiverline-mcp.vercel.app/mcp`
+- MCP: `https://quiverline.xyz/mcp`
 - $QUIVERLINE: coming soon on Pons — no official CA yet
 
 ## License
