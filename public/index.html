@@ -1445,6 +1445,76 @@ body.menu-open{overflow:hidden}
 .foot-gh .gh-ext{color:#999;font-size:12px}
 @media(max-width:1180px){nav.main a{padding:0 12px}nav.main a::after{left:12px;right:12px}}
 @media(max-width:640px){.gh-head{display:none}}
+
+/* --- header: labelled Menu button instead of a bare hamburger --- */
+.burger{width:auto;height:42px;padding:0 18px;border-radius:999px;color:#fff;
+  font-size:14px;font-weight:600;letter-spacing:-.01em;background:rgba(255,255,255,.04);
+  align-items:center;gap:8px;transition:border-color .2s,background .2s}
+.burger svg{color:var(--mint2);flex:none}
+.burger:hover,.burger:active{border-color:rgba(127,227,176,.6);background:rgba(127,227,176,.09)}
+@media(max-width:1020px){.burger{display:inline-flex}}
+@media(max-width:640px){
+  /* room for a readable Menu pill: the hero and the menu both carry this CTA */
+  .hact .btn.solid{display:none}
+  .hbar{gap:10px;padding:0 16px}
+  .hact{gap:8px}
+  .gh-head{display:grid;width:38px;height:38px}
+  .burger{padding:0 15px;height:40px}
+}
+/* X slot: no confirmed handle yet, so it stays visibly inactive — no fake link */
+.x-head.is-off{opacity:.42;cursor:not-allowed}
+.x-head.is-off:hover{transform:none;border-color:var(--line);background:rgba(255,255,255,.03);color:var(--text2)}
+
+/* --- wallet sheet: shown when no injected provider exists (phone browsers) --- */
+.toast{z-index:340}
+.wsheet{position:fixed;inset:0;z-index:320;display:none}
+.wsheet.open{display:block}
+.wsheet-back{position:absolute;inset:0;background:rgba(0,0,0,.68);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.wsheet-card{position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+  width:min(480px,100%);max-height:92dvh;overflow-y:auto;color:#fff;
+  background:linear-gradient(180deg,#171b18,#0b0d0c 55%);
+  border:1px solid rgba(127,227,176,.28);border-bottom:none;border-radius:22px 22px 0 0;
+  box-shadow:0 -24px 70px rgba(0,0,0,.7),0 0 60px -24px rgba(127,227,176,.5);
+  padding:14px 22px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  animation:wsheet-in .32s cubic-bezier(.16,1,.3,1) backwards}
+@keyframes wsheet-in{from{opacity:0;transform:translate(-50%,26px)}to{opacity:1;transform:translate(-50%,0)}}
+.wsheet-grab{width:44px;height:5px;border-radius:3px;background:#3a423d;margin:0 auto 18px}
+.wsheet-head{display:flex;align-items:flex-start;gap:14px}
+.wsheet-head h3{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.2;flex:1}
+.wsheet-x{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center}
+.wsheet-x:hover{border-color:rgba(127,227,176,.6)}
+.wsheet-sub{margin:10px 0 20px;color:var(--text2);font-size:14.5px;line-height:1.65}
+.wsheet-sub b{color:#fff;font-weight:600}
+.wopt{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 16px;
+  border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(255,255,255,.035);
+  color:#fff;text-decoration:none;margin-top:10px;text-align:left;font-size:15px;
+  transition:border-color .18s,background .18s,transform .18s}
+.wopt:hover,.wopt:active{border-color:rgba(127,227,176,.6);background:rgba(127,227,176,.08)}
+.wopt:active{transform:scale(.99)}
+.wopt .wmark{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  font-family:var(--mono);font-size:14px;font-weight:600;color:#03130a;background:var(--mint)}
+.wopt .wmark.mm{background:#f6851b;color:#fff}.wopt .wmark.tw{background:#3375bb;color:#fff}
+.wopt .wmark.ok{background:#fff;color:#000}.wopt .wmark.bn{background:#f0b90b;color:#000}
+.wopt .wtx{flex:1;min-width:0}
+.wopt .wtx b{display:block;font-size:15.5px;font-weight:600;letter-spacing:-.01em}
+.wopt .wtx span{display:block;color:var(--dim);font-size:12.5px;margin-top:2px;line-height:1.45}
+.wopt .warr{flex:none;color:var(--mint2);font-size:17px}
+.wcopy{display:flex;align-items:center;gap:10px;margin-top:18px;padding:8px 8px 8px 16px;
+  border:1px dashed rgba(127,227,176,.4);border-radius:14px;background:rgba(127,227,176,.05)}
+.wcopy code{flex:1;min-width:0;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wcopy button{flex:none;background:#fff;border:1px solid #fff;color:#000;font-weight:600;
+  font-size:13px;padding:10px 18px;border-radius:999px;min-height:42px}
+.wsheet-note{margin:16px 2px 0;color:var(--dim);font-size:12.5px;line-height:1.65}
+.wsheet-note b{color:var(--text2)}
+@media(min-width:641px){
+  .wsheet-card{bottom:auto;top:50%;transform:translate(-50%,-50%);border-bottom:1px solid rgba(127,227,176,.28);
+    border-radius:22px;padding-bottom:26px;animation-name:wsheet-in-d}
+  @keyframes wsheet-in-d{from{opacity:0;transform:translate(-50%,calc(-50% + 18px))}to{opacity:1;transform:translate(-50%,-50%)}}
+  .wsheet-grab{display:none}
+}
+@media(prefers-reduced-motion:reduce){.wsheet-card{animation:none}}
 </style>
 </head>
 <body>
@@ -1501,10 +1571,11 @@ body.menu-open{overflow:hidden}
       <a href="#features">Features</a><a href="#quickstart">Docs</a><a href="#faq">FAQ</a>
     </nav>
     <div class="hact">
+      <span class="gh-head x-head is-off" role="img" aria-label="X — coming soon, no official account yet" title="X — coming soon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.451-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644Z"/></svg></span>
       <a class="gh-head" href="https://github.com/quiverline" target="_blank" rel="noopener" aria-label="Quiverline on GitHub" title="Quiverline on GitHub"><svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
       <button class="wallet" id="walletBtn" type="button">Connect wallet</button>
       <a class="btn solid" href="#setup">Set up your agent</a>
-      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mmenu">Menu<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
     </div>
   </div>
 </header>
@@ -2493,6 +2564,44 @@ body.menu-open{overflow:hidden}
   </div>
 </footer>
 
+<!-- wallet fallback: phone browsers have no injected wallet, so offer the wallet apps -->
+<div class="wsheet" id="wsheet" role="dialog" aria-modal="true" aria-labelledby="wsheetTitle" hidden>
+  <div class="wsheet-back" data-wsheet-close></div>
+  <div class="wsheet-card">
+    <div class="wsheet-grab" aria-hidden="true"></div>
+    <div class="wsheet-head">
+      <h3 id="wsheetTitle">Open Quiverline in your wallet app</h3>
+      <button class="wsheet-x" id="wsheetClose" type="button" aria-label="Close">&times;</button>
+    </div>
+    <p class="wsheet-sub" id="wsheetSub">This browser can't see a wallet — on a phone, Chrome and Safari never can. Pick your wallet below: Quiverline opens inside its browser, then tap <b>Connect wallet</b> there. It's read-only, and nothing can sign or move funds.</p>
+    <a class="wopt" href="https://metamask.app.link/dapp/quiverline.xyz">
+      <span class="wmark mm" aria-hidden="true">M</span>
+      <span class="wtx"><b>MetaMask</b><span>Opens quiverline.xyz in the MetaMask browser</span></span>
+      <span class="warr" aria-hidden="true">&rarr;</span>
+    </a>
+    <a class="wopt" href="https://link.trustwallet.com/open_url?coin_id=60&amp;url=https%3A%2F%2Fquiverline.xyz">
+      <span class="wmark tw" aria-hidden="true">T</span>
+      <span class="wtx"><b>Trust Wallet</b><span>Opens quiverline.xyz in the Trust browser</span></span>
+      <span class="warr" aria-hidden="true">&rarr;</span>
+    </a>
+    <a class="wopt" href="https://www.okx.com/download?deeplink=okx%3A%2F%2Fwallet%2Fdapp%2Furl%3FdappUrl%3Dhttps%253A%252F%252Fquiverline.xyz">
+      <span class="wmark ok" aria-hidden="true">OK</span>
+      <span class="wtx"><b>OKX Wallet</b><span>Opens quiverline.xyz in the OKX browser</span></span>
+      <span class="warr" aria-hidden="true">&rarr;</span>
+    </a>
+    <a class="wopt" href="https://app.binance.com/cedefi/wallet/browser?url=https%3A%2F%2Fquiverline.xyz">
+      <span class="wmark bn" aria-hidden="true">B</span>
+      <span class="wtx"><b>Binance Web3</b><span>Opens quiverline.xyz in the Binance wallet browser</span></span>
+      <span class="warr" aria-hidden="true">&rarr;</span>
+    </a>
+    <div class="wcopy">
+      <code>https://quiverline.xyz</code>
+      <button type="button" data-copy="https://quiverline.xyz">Copy link</button>
+    </div>
+    <p class="wsheet-note">Wallet didn't open, or yours isn't listed? <b>Copy the link</b> and paste it into your wallet's Browser or Discover tab. Quiverline never asks for a seed phrase or private key — anything that does is not Quiverline.</p>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -2547,22 +2656,61 @@ $$("a",mmenu).forEach(function(a){
 /* ---------- wallet: read-only, chain 4663 ---------- */
 var CHAIN_HEX="0x1237"; /* 4663 */
 function setWalletLabel(txt){["#walletBtn","#walletBtnM"].forEach(function(s){var b=$(s);if(b)b.textContent=txt})}
+/* Injected provider, if this browser has one. Phone Chrome/Safari never do —
+   that case gets the wallet-app sheet below instead of a silent dead tap. */
+function walletProvider(){
+  if(window.ethereum&&window.ethereum.request)return window.ethereum;
+  if(window.okxwallet&&window.okxwallet.request)return window.okxwallet;
+  return null;
+}
+var wsheet=$("#wsheet"),wsheetReturnFocus=null;
+function openWalletSheet(){
+  var sub=$("#wsheetSub"),title=$("#wsheetTitle");
+  var phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||window.innerWidth<=1020;
+  if(phone){
+    title.textContent="Open Quiverline in your wallet app";
+    sub.innerHTML="This browser can't see a wallet — on a phone, Chrome and Safari never can. Pick your wallet below: Quiverline opens inside its browser, then tap <b>Connect wallet</b> there. It's read-only, and nothing can sign or move funds.";
+  }else{
+    title.textContent="No wallet found in this browser";
+    sub.innerHTML="Install a wallet extension, or open Quiverline on your phone inside your wallet app's browser — the links below do that. Connect is read-only, and nothing can sign or move funds.";
+  }
+  wsheetReturnFocus=document.activeElement;
+  setMenu(false);
+  wsheet.hidden=false;
+  wsheet.classList.add("open");
+  document.body.classList.add("menu-open");
+  $("#wsheetClose").focus();
+}
+function closeWalletSheet(){
+  wsheet.classList.remove("open");
+  wsheet.hidden=true;
+  document.body.classList.remove("menu-open");
+  /* the phone connect button lives in the now-closed menu; land on Menu instead */
+  var back=(wsheetReturnFocus&&wsheetReturnFocus.id==="walletBtnM")?burger:wsheetReturnFocus;
+  if(back&&back.focus)back.focus();
+}
+$("#wsheetClose").addEventListener("click",closeWalletSheet);
+$("[data-wsheet-close]",wsheet).addEventListener("click",closeWalletSheet);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&wsheet.classList.contains("open"))closeWalletSheet();
+});
 function connectWallet(){
-  if(!window.ethereum){toast("No wallet found in this browser. Quiverline never asks for keys — install a wallet extension or open this page in your wallet's browser.");return}
+  var provider=walletProvider();
+  if(!provider){openWalletSheet();return}
   setWalletLabel("Connecting…");
-  window.ethereum.request({method:"eth_requestAccounts"}).then(function(accs){
+  provider.request({method:"eth_requestAccounts"}).then(function(accs){
     var addr=accs&&accs[0]; if(!addr)throw new Error("no account");
-    return window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:CHAIN_HEX}]})
+    return provider.request({method:"wallet_switchEthereumChain",params:[{chainId:CHAIN_HEX}]})
       .catch(function(e){
         if(e&&(e.code===4902||e.code===-32603)){
-          return window.ethereum.request({method:"wallet_addEthereumChain",params:[{
+          return provider.request({method:"wallet_addEthereumChain",params:[{
             chainId:CHAIN_HEX,chainName:"Robinhood Chain",
             nativeCurrency:{name:"Ether",symbol:"ETH",decimals:18},
             rpcUrls:["https://rpc.mainnet.chain.robinhood.com"]}]});
         }
         throw e;
       })
-      .then(function(){return window.ethereum.request({method:"eth_getBalance",params:[addr,"latest"]}).catch(function(){return null})})
+      .then(function(){return provider.request({method:"eth_getBalance",params:[addr,"latest"]}).catch(function(){return null})})
       .then(function(bal){
         var short=addr.slice(0,6)+"…"+addr.slice(-4);
         var eth=bal?(parseInt(bal,16)/1e18):null;
