@@ -145,6 +145,7 @@ Issues and pull requests are welcome. One hard rule: keep the read-only boundary
 
 - Website: [quiverline.xyz](https://quiverline.xyz)
 - GitHub: [@quiverline](https://github.com/quiverline)
+- X: [@usequiverline](https://x.com/usequiverline)
 - MCP endpoint: `https://quiverline.xyz/mcp`
 - $QUIVERLINE: coming soon on Pons — no official CA yet
 

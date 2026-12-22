@@ -424,7 +424,7 @@ footer{background:var(--tone3);color:#000;overflow:hidden;padding:80px 0 0}
 
 /* film grain over everything, barely there */
 body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;opacity:.05;
-  background-image:url("/logo.png xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
 
 /* header: smoked glass, mint hairline, nav underlines */
 header{background:rgba(2,4,3,.86);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border-bottom:none}
@@ -440,10 +440,10 @@ nav.main a:hover::after{transform:scaleX(1)}
 /* eyebrow becomes a small arrow, not a dash */
 .eyebrow{letter-spacing:.06em}
 .eyebrow::before{width:34px;height:10px;background:none;opacity:1;
-  background-image:url("/logo.png xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 10'%3E%3Cpath d='M1 5h26' stroke='%237FE3B0' stroke-width='1.6' stroke-linecap='round' stroke-dasharray='3 3'/%3E%3Cpath d='M25 1.5 31 5l-6 3.5' fill='none' stroke='%237FE3B0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M1 5l4-3.5M1 5l4 3.5' stroke='%23FF6A2B' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 10'%3E%3Cpath d='M1 5h26' stroke='%237FE3B0' stroke-width='1.6' stroke-linecap='round' stroke-dasharray='3 3'/%3E%3Cpath d='M25 1.5 31 5l-6 3.5' fill='none' stroke='%237FE3B0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M1 5l4-3.5M1 5l4 3.5' stroke='%23FF6A2B' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:center}
 .light .eyebrow::before,.statement .eyebrow::before,.privacy .eyebrow::before,footer .eyebrow::before{
-  background-image:url("/logo.png xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 10'%3E%3Cpath d='M1 5h26' stroke='%230A7A4B' stroke-width='1.6' stroke-linecap='round' stroke-dasharray='3 3'/%3E%3Cpath d='M25 1.5 31 5l-6 3.5' fill='none' stroke='%230A7A4B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M1 5l4-3.5M1 5l4 3.5' stroke='%23FF6A2B' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")}
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 10'%3E%3Cpath d='M1 5h26' stroke='%230A7A4B' stroke-width='1.6' stroke-linecap='round' stroke-dasharray='3 3'/%3E%3Cpath d='M25 1.5 31 5l-6 3.5' fill='none' stroke='%230A7A4B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M1 5l4-3.5M1 5l4 3.5' stroke='%23FF6A2B' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")}
 h1 .u,h2 .u,.quick .giant .u,.statement .big .u{border-bottom:none;padding-bottom:.06em;
   background-image:linear-gradient(90deg,var(--fletch),var(--mint2) 45%,var(--mint));
   background-repeat:no-repeat;background-position:0 100%;background-size:100% 3px}
@@ -1443,6 +1443,8 @@ body.menu-open{overflow:hidden}
 .foot-grid a.foot-gh:hover{transform:translateY(-2px);border-color:rgba(10,122,75,.5);color:#075c38;
   box-shadow:0 1px 2px rgba(10,40,25,.05),0 18px 32px -18px rgba(10,80,50,.45)}
 .foot-gh .gh-ext{color:#999;font-size:12px}
+.foot-pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.foot-pills a.foot-gh{margin-top:0}
 @media(max-width:1180px){nav.main a{padding:0 12px}nav.main a::after{left:12px;right:12px}}
 @media(max-width:640px){.gh-head{display:none}}
 
@@ -1537,13 +1539,10 @@ body.menu-open{overflow:hidden}
   padding:14px 24px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .mm-foot-in{width:min(712px,100%);margin:0 auto}
 .mm-soc{display:flex;gap:10px;margin:0 0 12px}
-.mm-soc a,.mm-soc .mm-soc-off{display:inline-flex;align-items:center;gap:9px;min-height:44px;
+.mm-soc a{display:inline-flex;align-items:center;gap:9px;min-height:44px;
   padding:10px 17px;border:1px solid rgba(255,255,255,.2);border-radius:999px;color:#fff;
   text-decoration:none;font-size:14px;font-weight:600;transition:border-color .2s,background .2s}
 .mm-soc a:hover,.mm-soc a:active{border-color:rgba(127,227,176,.65);background:rgba(127,227,176,.09)}
-.mm-soc .mm-soc-off{color:#6f7772;border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.03);cursor:default}
-.mm-soc .mm-soon{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
-  color:#8b948e;border:1px solid rgba(255,255,255,.14);padding:3px 8px;border-radius:999px}
 #mmenu a.mm-cta{background:linear-gradient(180deg,#c2f2d7,var(--mint2));color:#03130a;
   border-radius:999px;min-height:56px}
 .mm-wallet{color:#a8a8a8}
@@ -1552,9 +1551,8 @@ body.menu-open .burger svg{transform:rotate(180deg)}
 
 /* --- header right, Avio order: X, GitHub, MENU with purple corner brackets --- */
 .hsoc{display:flex;align-items:center;gap:2px;flex:none}
-.hsoc a,.hsoc .hsoc-off{display:grid;place-items:center;width:38px;height:40px;color:#c9c4d6;text-decoration:none;transition:color .2s}
+.hsoc a{display:grid;place-items:center;width:38px;height:40px;color:#c9c4d6;text-decoration:none;transition:color .2s}
 .hsoc a:hover{color:#fff}
-.hsoc .hsoc-off{color:#655f73;cursor:default}
 .burger{position:relative;border:none;border-radius:0;background:none;height:46px;padding:13px 18px;margin-left:12px;
   font-size:14.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#fff}
 .burger::before,.burger::after{content:"";position:absolute;width:10px;height:10px;pointer-events:none;
@@ -1583,7 +1581,7 @@ header .brand-logo{filter:drop-shadow(0 4px 14px rgba(124,58,237,.45)) drop-shad
   .hbar{padding:0 14px;gap:8px}
   .brand{font-size:17px;gap:7px}
   header .brand-logo{height:32px}
-  .hsoc a,.hsoc .hsoc-off{width:30px}
+  .hsoc a{width:30px}
   .burger{padding:12px 14px;font-size:13.5px;letter-spacing:.2em;margin-left:10px}
   .hact{gap:2px}
 }
@@ -1591,7 +1589,7 @@ header .brand-logo{filter:drop-shadow(0 4px 14px rgba(124,58,237,.45)) drop-shad
 @media(max-width:380px){
   .brand{font-size:15.5px;gap:5px}
   header .brand-logo{height:28px}
-  .hsoc a,.hsoc .hsoc-off{width:26px}
+  .hsoc a{width:26px}
   .burger{margin-left:8px}
 }
 </style>
@@ -1651,7 +1649,7 @@ header .brand-logo{filter:drop-shadow(0 4px 14px rgba(124,58,237,.45)) drop-shad
     </nav>
     <div class="hact">
       <div class="hsoc">
-        <span class="hsoc-off" aria-disabled="true" title="Quiverline's X account isn't created yet"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.3 4.7H5.5l11.2 14.5z"/></svg></span>
+        <a href="https://x.com/usequiverline" target="_blank" rel="noopener" aria-label="Quiverline on X (@usequiverline)" title="Quiverline on X (@usequiverline)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.3 4.7H5.5l11.2 14.5z"/></svg></a>
         <a href="https://github.com/quiverline" target="_blank" rel="noopener" aria-label="Quiverline on GitHub" title="Quiverline on GitHub"><svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
       </div>
       <button class="wallet" id="walletBtn" type="button">Connect wallet</button>
@@ -1707,7 +1705,7 @@ header .brand-logo{filter:drop-shadow(0 4px 14px rgba(124,58,237,.45)) drop-shad
     </div>
     <div class="mm-foot"><div class="mm-foot-in">
       <div class="mm-soc">
-        <span class="mm-soc-off" aria-disabled="true" title="Quiverline's X account isn't created yet"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.3 4.7H5.5l11.2 14.5z"/></svg>X<span class="mm-soon">Soon</span></span>
+        <a href="https://x.com/usequiverline" target="_blank" rel="noopener" aria-label="Quiverline on X (@usequiverline)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.3 4.7H5.5l11.2 14.5z"/></svg>@usequiverline</a>
         <a href="https://github.com/quiverline" target="_blank" rel="noopener" aria-label="Quiverline on GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
       </div>
       <a class="mm-cta" href="#setup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m7 10 3 2.5L7 15M13 15.5h4"/></svg>Set up your agent</a>
@@ -2589,7 +2587,10 @@ header .brand-logo{filter:drop-shadow(0 4px 14px rgba(124,58,237,.45)) drop-shad
           <span>Quiverline</span>
         </a>
         <p class="foot-tag">The MCP control layer for AI agents on Robinhood Chain and Pons. Your agent fills the quiver. You release the arrow.</p>
+        <div class="foot-pills">
+        <a class="foot-gh" href="https://x.com/usequiverline" target="_blank" rel="noopener" aria-label="Quiverline on X (@usequiverline)"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.3 4.7H5.5l11.2 14.5z"/></svg>x.com/usequiverline<span class="gh-ext" aria-hidden="true">↗</span></a>
         <a class="foot-gh" href="https://github.com/quiverline" target="_blank" rel="noopener"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>github.com/quiverline<span class="gh-ext" aria-hidden="true">↗</span></a>
+        </div>
       </div>
       <div>
         <h4>Product</h4>
@@ -2608,6 +2609,7 @@ header .brand-logo{filter:drop-shadow(0 4px 14px rgba(124,58,237,.45)) drop-shad
         <a href="#tools">Tool catalog</a>
         <a href="#features">Feature status</a>
         <a href="https://github.com/quiverline" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+        <a href="https://x.com/usequiverline" target="_blank" rel="noopener">X (@usequiverline) <span aria-hidden="true">↗</span></a>
       </div>
       <div>
         <h4>Trust</h4>
@@ -2620,7 +2622,7 @@ header .brand-logo{filter:drop-shadow(0 4px 14px rgba(124,58,237,.45)) drop-shad
         <a href="#faq">FAQ</a>
       </div>
     </div>
-    <p class="foot-note">Quiverline is an independent project for Robinhood Chain (4663) and isn't affiliated with Robinhood or Pons. Guard scores are estimates from public indexer data, not audits, and nothing here is financial advice. The hosted MCP endpoint is live with twelve read-only tools and can't sign, send or approve anything; policy enforcement, the agent wallet and the automation features are in preview or planned, as labeled; the wallet connect on this page is read-only and can't transact. $QUIVERLINE doesn't exist yet — any token using the name today is fake. Quiverline's official domain is quiverline.xyz and its code lives at github.com/quiverline; there's no X account yet, so this page doesn't link to one. Verify by contract address, never by name or ticker.</p>
+    <p class="foot-note">Quiverline is an independent project for Robinhood Chain (4663) and isn't affiliated with Robinhood or Pons. Guard scores are estimates from public indexer data, not audits, and nothing here is financial advice. The hosted MCP endpoint is live with twelve read-only tools and can't sign, send or approve anything; policy enforcement, the agent wallet and the automation features are in preview or planned, as labeled; the wallet connect on this page is read-only and can't transact. $QUIVERLINE doesn't exist yet — any token using the name today is fake. Quiverline's official domain is quiverline.xyz and its code lives at github.com/quiverline; its official X account is @usequiverline. Verify by contract address, never by name or ticker.</p>
     <svg class="foot-range" viewBox="0 0 1136 92" fill="none" aria-hidden="true">
       <defs><linearGradient id="fArc" x1="10" y1="80" x2="1120" y2="40" gradientUnits="userSpaceOnUse">
         <stop offset="0" stop-color="#FF6A2B"/><stop offset=".4" stop-color="#0A7A4B"/><stop offset="1" stop-color="#0A7A4B" stop-opacity=".15"/>
