@@ -1,18 +1,26 @@
 <div align="center">
 
-<img src="banner.png" alt="Quiverline — aim before you sign" width="100%" />
+<img src="banner.png" alt="Quiverline" width="100%" />
 
-![MCP](https://img.shields.io/badge/MCP-Streamable_HTTP-a78bfa?style=flat-square) ![Tools](https://img.shields.io/badge/tools-12_read--only-5eeabe?style=flat-square) ![Chain](https://img.shields.io/badge/Robinhood_Chain-4663-00c805?style=flat-square) ![Pons](https://img.shields.io/badge/Pons-live_board-f5c542?style=flat-square) ![Keys](https://img.shields.io/badge/keys-never_held-111827?style=flat-square)
+### Aim before you sign.
 
-**[MCP server](https://github.com/quiverline/quiverline-mcp)** · **[Website repo](https://github.com/quiverline/quiverline-site)** · **[GitHub](https://github.com/quiverline)**
+**Hosted read-only MCP server for Robinhood Chain + Pons.**
+
+[![Website](https://img.shields.io/badge/website-quiverline.xyz-111827?style=flat-square)](https://quiverline.xyz)
+[![MCP](https://img.shields.io/badge/MCP-Streamable_HTTP-a78bfa?style=flat-square)](https://quiverline.xyz/mcp)
+![Tools](https://img.shields.io/badge/tools-12_read--only-5eeabe?style=flat-square)
+![Chain](https://img.shields.io/badge/Robinhood_Chain-4663-00c805?style=flat-square)
+![Keys](https://img.shields.io/badge/keys-never_held-f5c542?style=flat-square)
+
+**[Website](https://quiverline.xyz)** · **[GitHub](https://github.com/quiverline)** · **[Website repo](https://github.com/quiverline/quiverline-site)**
 
 </div>
 
 ---
 
-**Quiverline** is the MCP control layer for **Robinhood Chain (4663)** and **Pons**.
+This repo is the **Quiverline MCP server**: a stateless, read-only [Model Context Protocol](https://modelcontextprotocol.io) endpoint that gives any AI agent live Pons market data, token risk checks, exact creator-fee math, and plain-words transaction verdicts on **Robinhood Chain (4663)**.
 
-Your AI agent prepares and explains. You set the limits. You sign. Quiverline gives any MCP client live Pons market data, token risk checks, exact creator-fee math, and plain-words transaction verdicts — and holds **no keys**: every signature stays in your own wallet.
+It holds **no keys**, signs nothing, and sends nothing. Your agent prepares and explains — you set the limits, you sign.
 
 ```
 https://quiverline.xyz/mcp
@@ -22,11 +30,11 @@ No account. No API key. Nothing to install.
 
 ## Highlights
 
-- **Guard before you buy** — paste a Pons contract, get a transparent 0–100 score: canonical match, liquidity, holders, tax, copycat detection.
-- **Live Pons board** — most-traded pools, fresh launches, radar, and leaderboard from public indexers, chain-verified against the Robinhood RPC.
-- **Safety tools** — Permit/Permit2 check, injection shield, approval checker, decode + simulate. Dangerous approvals explained in plain words.
-- **Exact fee math** — creator take is 0.7% of volume plus 100% of creator tax. 2% tax ⇒ 2.7% of volume, never dressed up as 3%.
-- **Zero custody** — read-only server, no private keys, no seed phrases, nothing signed or sent.
+- **Guard before you buy** — transparent 0–100 risk score with per-factor reasons: canonical match, liquidity, holders, tax, copycat detection.
+- **Live Pons board** — most-traded pools and fresh launches from public indexers, chain-verified against the Robinhood RPC.
+- **Plain-words verdicts** — `risk_check` answers **PASS / WARN / BLOCK** for approvals and transaction intents, e.g. an unlimited allowance is blocked with the reason spelled out.
+- **Exact fee math** — creator take is 0.7% of volume plus 100% of creator tax. A 2% tax means 2.7% of volume, never dressed up as 3%.
+- **Sourced answers** — every result names its source (Robinhood RPC, GeckoTerminal, DexScreener, Pons API) and timestamp. Estimates are labelled estimates.
 
 ## Quick start
 
@@ -48,30 +56,55 @@ claude mcp add --transport http quiverline https://quiverline.xyz/mcp
 { "servers": { "quiverline": { "type": "http", "url": "https://quiverline.xyz/mcp" } } }
 ```
 
-Then ask:
+**Raw HTTP** — verify the endpoint yourself:
 
-> *Is this Pons contract safe?* · *What are the most-traded Pons tokens right now?* · *How much has this creator earned in fees?* · *Is this approval dangerous?*
+```bash
+curl -s https://quiverline.xyz/mcp \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
 
-## See it work
+Then just ask your agent:
 
-An agent asks to approve a spender with an unlimited allowance. Quiverline simulates, explains, and answers **BLOCKED** — then the same flow with a limited allowance returns **PASS**. That walkthrough lives on the website's *See it work* section, and the same verdicts come from the `risk_check` tool.
+> *Is this Pons contract safe?* · *What is most-traded on Pons right now?* · *How much has this creator earned in fees?* · *Is this approval dangerous?*
 
 ## Tools
 
+Twelve read-only tools, grouped by job:
+
+**Market**
+
 | Tool | What it does |
 | --- | --- |
-| `chain_status` | Robinhood Chain block, gas, and RPC health |
-| `guard_check` | Transparent 0–100 risk score for a Pons contract, with per-factor reasons |
-| `token_intel` | Price, liquidity, volume, holders, tax, and pool data for a token |
 | `most_traded` | Live ranking of Pons pools by 24h volume |
 | `launches_feed` | Fresh Pons launches, newest first |
+| `token_search` | Find Pons tokens by name or symbol |
+| `token_intel` | Price, liquidity, volume, holders, tax, and pool data |
+
+**Safety**
+
+| Tool | What it does |
+| --- | --- |
+| `guard_check` | Transparent 0–100 risk score with per-factor reasons |
+| `copycat_check` | Canonical contract, or a same-symbol copycat? |
+| `risk_check` | PASS / WARN / BLOCK for an approval or transaction intent |
+| `quote_simulate` | Estimated quote with price impact — labelled estimate |
+
+**Creator & wallet**
+
+| Tool | What it does |
+| --- | --- |
 | `creator_fees` | Creator tax, total volume, accrued fees, payout state, fee recipient |
 | `fee_calculator` | Exact Pons fee math for any volume and creator tax |
-| `wallet_profile` | Read-only wallet balances and activity on chain 4663 |
-| `quote_simulate` | Estimated buy/sell quote with price impact — labelled estimate |
-| `copycat_check` | Is this contract the canonical one, or a same-symbol copycat? |
-| `risk_check` | PASS / WARN / BLOCK verdict for an approval or transaction intent |
-| `token_search` | Find Pons tokens by name or symbol |
+| `wallet_profile` | Read-only balances and activity on chain 4663 |
+| `chain_status` | Robinhood Chain block, gas, and RPC health |
+
+## How it works
+
+- **Transport** — MCP Streamable HTTP (JSON-RPC 2.0), stateless, CORS-open, no auth (read-only).
+- **Runtime** — a single Vercel function at `/mcp`; the website at [quiverline.xyz](https://quiverline.xyz) is served from the same deployment.
+- **Data** — Robinhood Chain RPC, GeckoTerminal, DexScreener, and the Pons API called server-side. Rankings come from public indexers because RPC does not provide aggregate volume.
+- **Guardrails** — rate-limited (120 req/min/IP), 30-second cache, address validation, upstream timeouts. The server never accepts private keys or seed phrases.
 
 ## Networks
 
@@ -79,19 +112,7 @@ An agent asks to approve a spender with an unlimited allowance. Quiverline simul
 | --- | --- | --- | --- |
 | Robinhood Chain | 4663 | ETH | Pons launches, Guard, live board, creator fees |
 
-One chain, done properly — not five chains done thinly.
-
-## The website
-
-The Quiverline site is the control room: intro and install, *See it work*, live Pons board with radar and leaderboard, Guard, four safety tools, policy builder, portfolio X-ray, fee calculator, and a status strip that labels every feature **Live**, **Preview**, or **Planned**.
-
-→ [quiverline/quiverline-site](https://github.com/quiverline/quiverline-site)
-
-## How it works
-
-A stateless MCP server (Streamable HTTP JSON-RPC) runs as a Vercel function at `/mcp`. Reads go to the Robinhood Chain RPC, GeckoTerminal, DexScreener, and the Pons API server-side. Rankings come from public indexers because RPC does not provide aggregate volume; every result names its source and timestamp. Rate-limited, cached, address-validated.
-
-→ Server code: [quiverline/quiverline-mcp](https://github.com/quiverline/quiverline-mcp)
+One chain, done properly.
 
 ## Run your own
 
@@ -101,12 +122,16 @@ cd quiverline-mcp
 # deploy the api/ function to Vercel, or run it behind any Node host
 ```
 
+No environment variables or secrets are required.
+
 ## Honest status
 
-- ✅ **Live** — hosted read-only MCP (12 tools), Guard, live board, safety tools, fee calculator
-- 🧪 **Preview** — policy builder and agent templates (local only; enforcement not live yet)
-- 🗺️ **Planned** — agent-wallet enforcement, autopilot, privacy relay, Safe execution, inheritance switch, tag-to-buy
-- 🪙 **$QUIVERLINE** — coming soon on Pons. No contract address yet; anything claiming to be $QUIVERLINE today is not official.
+| Status | What |
+| --- | --- |
+| ✅ Live | This hosted read-only MCP server (12 tools), Guard, live board, safety tools, fee calculator |
+| 🧪 Preview | Policy builder and agent templates on the website (local only — enforcement is not live yet) |
+| 🗺️ Planned | Agent-wallet enforcement, autopilot, privacy relay, Safe execution, inheritance switch, tag-to-buy |
+| 🪙 $QUIVERLINE | Coming soon on Pons. No contract address yet — anything claiming to be $QUIVERLINE today is not official |
 
 ## Security
 
@@ -114,12 +139,13 @@ Quiverline never holds keys and cannot send transactions. Scores and simulations
 
 ## Contributing
 
-Issues and pull requests are welcome. Keep the read-only boundary: no tool may sign, send, or ask for secrets.
+Issues and pull requests are welcome. One hard rule: keep the read-only boundary. No tool may sign, send, or ask for secrets.
 
 ## Community
 
+- Website: [quiverline.xyz](https://quiverline.xyz)
 - GitHub: [@quiverline](https://github.com/quiverline)
-- MCP: `https://quiverline.xyz/mcp`
+- MCP endpoint: `https://quiverline.xyz/mcp`
 - $QUIVERLINE: coming soon on Pons — no official CA yet
 
 ## License
