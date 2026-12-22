@@ -1,1 +1,1 @@
-{"description":"Quiverline read-only MCP server for Base (8453) + Clanker","engines":{"node":">=20"},"name":"quiverline-mcp","private":true,"type":"module","version":"2.0.0"}
+{"description":"Quiverline read-only MCP server for Robinhood Chain (4663) + Pons","engines":{"node":">=20"},"name":"quiverline-mcp","private":true,"type":"module","version":"1.0.0"}

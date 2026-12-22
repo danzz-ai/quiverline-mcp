@@ -1,22 +1,38 @@
-// Quiverline MCP server — read-only tools for Base (8453) + Clanker.
+// Quiverline MCP server — read-only tools for Robinhood Chain (4663) + Pons.
 // Stateless Streamable HTTP (JSON-RPC 2.0). No auth: every tool is read-only.
 // This server never accepts private keys or seeds, never signs, never sends
-// transactions or approvals. Data comes from the Base RPC, the public
-// Clanker API (server-side), and GeckoTerminal / DexScreener indexers.
+// transactions or approvals. Data comes from the Robinhood Chain RPC,
+// GeckoTerminal / DexScreener indexers, and the Pons API (server-side).
 
-const RPC = process.env.BASE_RPC || "https://mainnet.base.org";
-const CHAIN_ID = 8453;
+const RPC = process.env.ROBINHOOD_RPC || "https://rpc.mainnet.chain.robinhood.com";
+const CHAIN_ID = 4663;
 const GECKO = "https://api.geckoterminal.com/api/v2";
 const DEX = "https://api.dexscreener.com";
-const CLANKER = "https://www.clanker.world/api";
+const PONS = "https://ponsfamily.com/api";
+const PONS_DEXES = new Set(["pons-dot-family", "pons-v2", "pons-v2-dex", "pons-v3"]);
 const PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
-const SERVER = { name: "quiverline", version: "2.0.0" };
+const SERVER = { name: "quiverline", version: "1.0.0" };
 
-// Canonical Base contracts Quiverline tracks; same symbol at another
+// Canonical contracts for projects Quiverline tracks; same symbol at another
 // address is treated as a copycat by guard_check / copycat_check.
 const CANONICAL = {
-  WETH: "0x4200000000000000000000000000000000000006",
-  USDC: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  PONS: "0x39dbed3a2bd333467115de45665cc57f813c4571",
+  VERKS: "0x3a39dd40b48371fdf2075dbd04036f8f0aa5b6ae",
+  FOLD: "0x3357f6df0a38e5d8274110139ce9fec8f92b044a",
+  LATCH: "0xcc51ac7a00722fbf5ebf6d7f87f92c74a33c0ad1",
+  VART: "0x666bd8fe506caa33a19fa25434c43b9b5df2f4d7",
+  AUDRA: "0x6f749207211bc212e3d97aeba78b2e9bd6c35308",
+  MIRA: "0x270c4c9e3c03fc2b9e5de5d8bd0cc5c42c3ac3e1",
+  QUANTA: "0x976ef54d0127b32b107e35b4fc4f9c22fc58332d",
+  PROME: "0x6160597758a98a44fedc0078dd290a9f1805274e",
+  NUMIA: "0x656eacbb0e1bcc9a4fb914de59d33743febf09c4",
+  CRAY: "0x1a28cd7e3692c8aee504ac3619c52646c741ca13",
+  LUME: "0xd3afb3f578cafec037d1db4f176167b9fd931e32",
+  QU0RUM: "0x0e74f8d8db7e7244656f7e0baa2a230366467065",
+  ARCHER: "0x93793ee30312c3038b7d768ee3c508e764f7f6af",
+  AUREQYN: "0xf3452cf533132e6b09c60cb07302772d6dfc499e",
+  LYN0: "0xa3ac378a3158ac04f01651b581ad08dc54d2d5ef",
+  QPROOF: "0x6cd48f8055ffa40e76f31751b8cb5c9056527bf2",
 };
 
 const ADDR = /^0x[0-9a-fA-F]{40}$/;
@@ -39,7 +55,7 @@ async function fetchJson(url, opts = {}, ttlMs = 30000) {
     const res = await fetch(url, {
       ...opts,
       signal: ctl.signal,
-      headers: { accept: "application/json", "user-agent": "quiverline-mcp/2.0", ...(opts.headers || {}) },
+      headers: { accept: "application/json", "user-agent": "quiverline-mcp/1.0", ...(opts.headers || {}) },
     });
     if (!res.ok) throw new Error(`upstream ${res.status} from ${new URL(url).hostname}`);
     const data = await res.json();
@@ -60,88 +76,36 @@ async function rpc(method, params = []) {
 }
 const hexNum = (h) => (h == null ? null : Number(BigInt(h)));
 
-// ------------------------------------------------------------- Clanker ---
-
-// Clanker tax extension rates are scaled so 1,000,000 = 1% (2,000,000 = 2%).
-function taxPctOf(token) {
-  const fees = token?.extensions?.tax?.fees;
-  if (!fees) return null;
-  const buy = num(fees.buyTaxRate), sell = num(fees.sellTaxRate);
-  if (buy == null && sell == null) return null;
-  return {
-    buyTaxPct: buy == null ? null : round(buy / 1e6, 4),
-    sellTaxPct: sell == null ? null : round(sell / 1e6, 4),
-    recipients: Array.isArray(fees.recipients)
-      ? fees.recipients.map((r) => ({ recipient: r.recipient || null, bps: r.bps ?? null, isCreator: !!r.isCreator }))
-      : [],
-  };
-}
-
-function clankerRow(t) {
-  if (!t) return null;
-  const socials = {};
-  for (const s of t.socialLinks || []) if (s?.name && s?.link) socials[s.name] = s.link;
-  for (const s of t.metadata?.socialMediaUrls || []) if (s?.platform && s?.url && !socials[s.platform]) socials[s.platform] = s.url;
-  return {
-    address: t.contract_address || null,
-    name: t.name || null,
-    symbol: t.symbol || null,
-    type: t.type || null,
-    pair: t.pair || null,
-    chainId: t.chain_id ?? CHAIN_ID,
-    deployer: t.msg_sender || t.admin || null,
-    admin: t.admin || null,
-    poolAddress: t.pool_address || null,
-    factoryAddress: t.factory_address || null,
-    createdAt: t.created_at || t.deployed_at || null,
-    imageUrl: t.img_url || null,
-    description: t.description || t.metadata?.description || null,
-    website: socials.website || null,
-    twitter: socials.x || socials.twitter || null,
-    tax: taxPctOf(t),
-    priceUsd: num(t.priceUsd),
-  };
-}
-
-async function clankerSearch(query) {
-  const data = await fetchJson(`${CLANKER}/tokens/search?q=${encodeURIComponent(query)}`);
-  return (data.data || []).filter((t) => (t.chain_id ?? CHAIN_ID) === CHAIN_ID);
-}
-
-async function clankerToken(address) {
-  try {
-    const rows = await clankerSearch(address.toLowerCase());
-    const hit = rows.find((t) => (t.contract_address || "").toLowerCase() === address.toLowerCase());
-    return hit ? clankerRow(hit) : null;
-  } catch { return null; }
+async function ponsLaunch(address) {
+  try { return await fetchJson(`${PONS}/launches/${address.toLowerCase()}`); }
+  catch { return null; }
 }
 
 async function geckoPoolsForToken(address) {
-  const data = await fetchJson(`${GECKO}/networks/base/tokens/${address.toLowerCase()}/pools?include=dex,base_token,quote_token`);
+  const data = await fetchJson(`${GECKO}/networks/robinhood/tokens/${address.toLowerCase()}/pools?include=dex,base_token,quote_token`);
   return { pools: data.data || [], included: data.included || [] };
 }
 
-function poolRow(pool, included = [], venue = null) {
+function poolRow(pool, included = []) {
   const a = pool.attributes || {};
-  const dexId = pool.relationships?.dex?.data?.id || venue || null;
+  const dexId = pool.relationships?.dex?.data?.id || null;
   const baseId = pool.relationships?.base_token?.data?.id || "";
   const base = included.find((i) => i.id === baseId);
-  const tx = a.transactions?.h24 || {};
   return {
     pool: a.address,
     name: a.name,
     dex: dexId,
-    venue: venue || dexId,
-    baseToken: base?.attributes?.address || baseId.replace(/^base_/, "") || null,
+    isPons: PONS_DEXES.has(dexId),
+    baseToken: base?.attributes?.address || baseId.replace(/^robinhood_/, "") || null,
     symbol: base?.attributes?.symbol || (a.name || "").split("/")[0].trim() || null,
     priceUsd: num(a.base_token_price_usd),
-    volume24hUsd: num(a.h24_volume_usd ?? a.volume_usd?.h24),
+    volume24hUsd: num(a.volume_usd?.h24),
     liquidityUsd: num(a.reserve_in_usd),
     fdvUsd: num(a.fdv_usd),
     marketCapUsd: num(a.market_cap_usd),
     change24hPct: num(a.price_change_percentage?.h24),
     change1hPct: num(a.price_change_percentage?.h1),
-    txns24h: (tx.buys != null || tx.sells != null) ? (tx.buys || 0) + (tx.sells || 0) : num(a.h24_tx_count),
+    txns24h: a.transactions?.h24 ? (a.transactions.h24.buys || 0) + (a.transactions.h24.sells || 0) : null,
     poolCreatedAt: a.pool_created_at || null,
   };
 }
@@ -149,7 +113,7 @@ function poolRow(pool, included = [], venue = null) {
 async function dexPairs(address) {
   try {
     const data = await fetchJson(`${DEX}/latest/dex/tokens/${address.toLowerCase()}`);
-    return (data.pairs || []).filter((p) => p.chainId === "base");
+    return (data.pairs || []).filter((p) => p.chainId === "robinhood");
   } catch { return []; }
 }
 
@@ -170,17 +134,17 @@ async function chainStatus() {
     rpc("eth_chainId"), rpc("eth_blockNumber"), rpc("eth_gasPrice"),
   ]);
   return {
-    chain: "Base", chainId: hexNum(chainId), expectedChainId: CHAIN_ID,
+    chain: "Robinhood Chain", chainId: hexNum(chainId), expectedChainId: CHAIN_ID,
     latestBlock: hexNum(block),
     gasPriceGwei: round(hexNum(gasPrice) / 1e9, 6),
-    source: "Base RPC", timestamp: now(),
+    source: "Robinhood Chain RPC", timestamp: now(),
   };
 }
 
 async function tokenIntel(args) {
   const address = requireAddress(args);
   const [launch, gecko, pairs, code] = await Promise.all([
-    clankerToken(address),
+    ponsLaunch(address),
     geckoPoolsForToken(address).catch(() => ({ pools: [], included: [] })),
     dexPairs(address),
     rpc("eth_getCode", [address, "latest"]).catch(() => null),
@@ -188,21 +152,28 @@ async function tokenIntel(args) {
   const pools = gecko.pools.map((p) => poolRow(p, gecko.included))
     .sort((x, y) => (y.liquidityUsd || 0) - (x.liquidityUsd || 0));
   if (!launch && pools.length === 0 && pairs.length === 0 && code === "0x") {
-    throw new Error("No Clanker launch, pool, or contract found for this address on Base");
+    throw new Error("No Pons launch, pool, or contract found for this address on Robinhood Chain");
   }
   return {
     address,
     name: launch?.name || pools[0]?.name?.split("/")[0].trim() || pairs[0]?.baseToken?.name || null,
     symbol: launch?.symbol || pools[0]?.symbol || pairs[0]?.baseToken?.symbol || null,
     isContract: code == null ? null : code !== "0x",
-    clanker: launch,
+    pons: launch ? {
+      stage: launch.stage, protocol: launch.protocol, deployer: launch.deployer,
+      creatorTaxBps: launch.creatorTaxBps, priceUsd: launch.priceUsd,
+      marketCapUsd: launch.marketCapUsd, totalVolumeUsd: launch.volumeUsd,
+      tradeCount: launch.tradeCount, feeRecipient: launch.fees?.creatorRecipient || null,
+      payouts: launch.fees?.payouts ?? null,
+      website: launch.socials?.website || null, twitter: launch.socials?.twitter || null,
+    } : null,
     pools: pools.slice(0, 5),
     dexScreenerPairs: pairs.slice(0, 3).map((p) => ({
       dex: p.dexId, pair: p.pairAddress, priceUsd: num(p.priceUsd),
       volume24hUsd: p.volume?.h24 ?? null, liquidityUsd: p.liquidity?.usd ?? null,
       url: p.url,
     })),
-    sources: ["Clanker API", "GeckoTerminal", "DexScreener", "Base RPC"],
+    sources: ["Pons API", "GeckoTerminal", "DexScreener", "Robinhood Chain RPC"],
     timestamp: now(),
   };
 }
@@ -212,31 +183,29 @@ function scoreToken({ launch, pools, isContract, symbol, address }) {
   const add = (factor, points, max, reason) => factors.push({ factor, points, max, reason });
   add("contract", isContract == null ? 5 : isContract ? 10 : 0, 10,
     isContract == null ? "RPC check unavailable; contract presence unverified"
-      : isContract ? "Contract code exists on Base" : "No contract code at this address");
-  add("clanker_launch", launch ? 15 : 0, 15,
-    launch ? `Clanker launch found (type: ${launch.type || "unknown"})` : "Not a Clanker launch");
+      : isContract ? "Contract code exists on Robinhood Chain" : "No contract code at this address");
+  add("pons_launch", launch ? 15 : 0, 15, launch ? `Pons launch found (stage: ${launch.stage})` : "Not a Pons launch");
   const liq = Math.max(0, ...pools.map((p) => p.liquidityUsd || 0));
   add("liquidity", liq >= 50000 ? 20 : liq >= 10000 ? 16 : liq >= 2000 ? 11 : liq >= 500 ? 6 : liq > 0 ? 3 : 0, 20,
     `Deepest pool liquidity $${Math.round(liq).toLocaleString("en-US")}`);
-  const vol = Math.max(0, ...pools.map((p) => p.volume24hUsd || 0));
+  const vol = Math.max(0, ...pools.map((p) => p.volume24hUsd || 0), launch?.volumeUsd || 0);
   add("volume", vol >= 50000 ? 15 : vol >= 10000 ? 12 : vol >= 1000 ? 8 : vol >= 100 ? 4 : vol > 0 ? 2 : 0, 15,
-    `24h pool volume $${Math.round(vol).toLocaleString("en-US")}`);
-  const created = pools[0]?.poolCreatedAt ? Date.parse(pools[0].poolCreatedAt)
-    : (launch?.createdAt ? Date.parse(launch.createdAt) : null);
+    `Volume signal $${Math.round(vol).toLocaleString("en-US")} (24h pool / total Pons, whichever is higher)`);
+  const created = pools[0]?.poolCreatedAt ? Date.parse(pools[0].poolCreatedAt) : (launch?.createdAt ? launch.createdAt * 1000 : null);
   const ageDays = created ? (Date.now() - created) / 86400000 : null;
   add("age", ageDays == null ? 2 : ageDays >= 30 ? 10 : ageDays >= 7 ? 8 : ageDays >= 1 ? 5 : 2, 10,
     ageDays == null ? "Age unknown" : `Oldest pool/launch is ${ageDays.toFixed(1)} days old`);
   const chg = Math.abs(pools[0]?.change24hPct || 0);
   add("volatility", chg <= 25 ? 10 : chg <= 60 ? 7 : chg <= 150 ? 4 : 1, 10,
     `24h price change ${pools[0]?.change24hPct ?? "unknown"}%`);
-  const socials = [launch?.website, launch?.twitter].filter(Boolean).length;
+  const socials = [launch?.socials?.website, launch?.socials?.twitter].filter(Boolean).length;
   add("identity", socials === 2 ? 10 : socials === 1 ? 6 : launch ? 3 : 0, 10,
-    socials ? `Clanker profile links ${socials} of website/X` : "No website/X on the Clanker profile");
+    socials ? `Pons profile links ${socials} of website/X` : "No website/X on the Pons profile");
   const canonical = symbol ? CANONICAL[symbol.toUpperCase()] : null;
   const copycat = canonical && canonical.toLowerCase() !== address;
   add("canonical", copycat ? 0 : 10, 10,
-    copycat ? `Symbol ${symbol} is a known Base asset but this is NOT its canonical contract (${canonical})`
-      : canonical ? "Matches the canonical Base contract Quiverline tracks for this symbol"
+    copycat ? `Symbol ${symbol} is a known project but this is NOT its canonical contract (${canonical})`
+      : canonical ? "Matches the canonical contract Quiverline tracks for this symbol"
       : "No canonical conflict known for this symbol");
   const score = factors.reduce((s, f) => s + f.points, 0);
   const verdict = copycat || score < 35 ? "BLOCK" : score < 60 ? "WARN" : "PASS";
@@ -247,8 +216,8 @@ async function guardCheck(args) {
   const address = requireAddress(args);
   const intel = await tokenIntel({ address });
   const scored = scoreToken({
-    launch: intel.clanker, pools: intel.pools,
-    isContract: intel.isContract, symbol: intel.symbol, address,
+    launch: intel.pons ? { stage: intel.pons.stage, volumeUsd: intel.pons.totalVolumeUsd, socials: { website: intel.pons.website, twitter: intel.pons.twitter } } : null,
+    pools: intel.pools, isContract: intel.isContract, symbol: intel.symbol, address,
   });
   return {
     address, name: intel.name, symbol: intel.symbol,
@@ -260,140 +229,72 @@ async function guardCheck(args) {
   };
 }
 
-function dedupeByToken(rows, limit) {
-  const byToken = new Map();
-  for (const r of rows) {
-    if (!r.baseToken) continue;
-    const k = r.baseToken.toLowerCase();
-    const prev = byToken.get(k);
-    if (!prev || (r.volume24hUsd || 0) > (prev.volume24hUsd || 0)) byToken.set(k, r);
+async function poolFeed(endpoint, args) {
+  const limit = clampLimit(args);
+  const pages = [1, 2, 3];
+  const rows = [];
+  for (const page of pages) {
+    const data = await fetchJson(`${GECKO}/networks/robinhood/${endpoint}?page=${page}&include=dex,base_token,quote_token`);
+    for (const pool of data.data || []) {
+      const row = poolRow(pool, data.included || []);
+      if (row.isPons) rows.push(row);
+    }
+    if (rows.length >= limit * 2) break;
   }
-  return [...byToken.values()]
-    .sort((a, b) => (b.volume24hUsd || 0) - (a.volume24hUsd || 0))
-    .slice(0, limit);
+  if (rows.length === 0) throw new Error("Indexer returned no Pons pools right now; try again shortly");
+  return rows;
 }
 
 async function mostTraded(args) {
   const limit = clampLimit(args);
-  try {
-    const data = await fetchJson(`${CLANKER}/tokens/trending`);
-    const rows = (data.trending || []).map((p) => poolRow(p, [], "Clanker"));
-    if (rows.length) {
-      return {
-        ranking: "Most-traded on Clanker (Base) by 24h volume, from the public Clanker trending API",
-        tokens: dedupeByToken(rows, limit),
-        source: "Clanker API (trending)", timestamp: now(),
-      };
-    }
-    throw new Error("Clanker trending returned no pools");
-  } catch (clankerErr) {
-    try {
-      const data = await fetchJson(`${GECKO}/networks/base/trending_pools?page=1&include=dex,base_token,quote_token`);
-      const rows = (data.data || []).map((p) => poolRow(p, data.included || []));
-      if (rows.length) {
-        return {
-          ranking: "Fallback: trending Base pools by 24h volume (Clanker trending API did not answer; Clanker venue unverified)",
-          tokens: dedupeByToken(rows, limit),
-          source: "GeckoTerminal (network: base) — fallback",
-          fallbackReason: clankerErr.message, timestamp: now(),
-        };
-      }
-      throw new Error("GeckoTerminal returned no Base pools");
-    } catch (geckoErr) {
-      const data = await fetchJson(`${DEX}/latest/dex/search?q=${encodeURIComponent("WETH")}`);
-      const rows = (data.pairs || []).filter((p) => p.chainId === "base").map((p) => ({
-        pool: p.pairAddress, name: `${p.baseToken?.symbol} / ${p.quoteToken?.symbol}`,
-        dex: p.dexId, venue: p.dexId, baseToken: p.baseToken?.address,
-        symbol: p.baseToken?.symbol, priceUsd: num(p.priceUsd),
-        volume24hUsd: p.volume?.h24 ?? null, liquidityUsd: p.liquidity?.usd ?? null,
-        fdvUsd: p.fdv ?? null, marketCapUsd: p.marketCap ?? null,
-        change24hPct: p.priceChange?.h24 ?? null, change1hPct: p.priceChange?.h1 ?? null,
-        txns24h: null, poolCreatedAt: p.pairCreatedAt ? new Date(p.pairCreatedAt).toISOString() : null,
-      }));
-      if (!rows.length) throw new Error("Clanker, GeckoTerminal and DexScreener all returned nothing right now; try again shortly");
-      return {
-        ranking: "Fallback: Base pairs from DexScreener search by 24h volume (Clanker and GeckoTerminal did not answer; Clanker venue unverified)",
-        tokens: dedupeByToken(rows, limit),
-        source: "DexScreener (chain: base) — fallback",
-        fallbackReason: `${clankerErr.message}; ${geckoErr.message}`, timestamp: now(),
-      };
-    }
+  const rows = await poolFeed("trending_pools", args);
+  const byToken = new Map();
+  for (const r of rows) {
+    const prev = byToken.get(r.baseToken);
+    if (!prev || (r.volume24hUsd || 0) > (prev.volume24hUsd || 0)) byToken.set(r.baseToken, r);
   }
+  const ranked = [...byToken.values()].sort((a, b) => (b.volume24hUsd || 0) - (a.volume24hUsd || 0)).slice(0, limit);
+  return {
+    ranking: "Pons pools on Robinhood Chain by 24h volume (public indexer; RPC does not provide volume aggregates)",
+    tokens: ranked,
+    source: "GeckoTerminal", timestamp: now(),
+  };
 }
 
 async function launchesFeed(args) {
   const limit = clampLimit(args);
-  try {
-    const data = await fetchJson(`${CLANKER}/tokens?limit=${Math.min(50, limit * 2)}`);
-    const rows = (data.data || [])
-      .filter((t) => (t.chain_id ?? CHAIN_ID) === CHAIN_ID)
-      .map(clankerRow)
-      .sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0))
-      .slice(0, limit);
-    if (rows.length) return { launches: rows, source: "Clanker API (newest tokens)", timestamp: now() };
-    throw new Error("Clanker API returned no launches");
-  } catch (clankerErr) {
-    const data = await fetchJson(`${GECKO}/networks/base/new_pools?page=1&include=dex,base_token,quote_token`);
-    const rows = (data.data || []).map((p) => poolRow(p, data.included || []))
-      .sort((a, b) => Date.parse(b.poolCreatedAt || 0) - Date.parse(a.poolCreatedAt || 0))
-      .slice(0, limit);
-    if (!rows.length) throw new Error("No new Base pools returned right now; try again shortly");
-    return {
-      launches: rows,
-      source: "GeckoTerminal (new Base pools) — fallback, Clanker venue unverified",
-      fallbackReason: clankerErr.message, timestamp: now(),
-    };
-  }
+  const rows = await poolFeed("new_pools", args);
+  const sorted = rows.sort((a, b) => Date.parse(b.poolCreatedAt || 0) - Date.parse(a.poolCreatedAt || 0)).slice(0, limit);
+  return { launches: sorted, source: "GeckoTerminal (new Pons pools)", timestamp: now() };
 }
 
-// Clanker v5: the creator sets a buy/sell tax of 1–10%. Clanker takes
-// max(10% of the tax, 0.5% of the trade), capped at 1% of the trade;
-// the rest of the tax goes to the creator. Older (v4) tokens use a
-// different fee model and are not covered by this formula.
 function feeMath(volumeUsd, creatorTaxBps) {
-  const taxPct = creatorTaxBps / 100;
-  const clankerPct = Math.min(1, Math.max(0.1 * taxPct, 0.5));
-  const creatorPct = taxPct - clankerPct;
+  const tax = creatorTaxBps / 10000;
   return {
-    model: "Clanker v5",
     volumeUsd: round(volumeUsd, 2),
-    creatorTaxBps, creatorTaxPct: round(taxPct, 4),
-    traderTotalFeePct: round(taxPct, 4),
-    creatorTakePct: round(creatorPct, 4),
-    clankerTakePct: round(clankerPct, 4),
-    creatorUsd: round(volumeUsd * creatorPct / 100, 2),
-    clankerUsd: round(volumeUsd * clankerPct / 100, 2),
-    traderTotalUsd: round(volumeUsd * taxPct / 100, 2),
-    note: "Clanker v5: creator sets a 1-10% buy/sell tax; Clanker takes max(10% of the tax, 0.5% of the trade) capped at 1% of the trade, the rest goes to the creator. Older v4 tokens use a different fee model.",
+    creatorTaxBps, creatorTaxPct: round(tax * 100, 2),
+    traderTotalFeePct: round((0.01 + tax) * 100, 2),
+    creatorTakePct: round((0.007 + tax) * 100, 2),
+    ponsTakePct: 0.3,
+    creatorUsd: round(volumeUsd * (0.007 + tax), 2),
+    ponsUsd: round(volumeUsd * 0.003, 2),
+    traderTotalUsd: round(volumeUsd * (0.01 + tax), 2),
+    note: "1% base fee splits 0.7% creator / 0.3% Pons; creator tax goes 100% to the creator. Accrued fees can exceed the claimable (swept) amount.",
   };
 }
 
 async function creatorFees(args) {
   const address = requireAddress(args);
-  const launch = await clankerToken(address);
-  if (!launch) throw new Error("Not a Clanker launch; creator fee data is only available for Clanker tokens");
-  const gecko = await geckoPoolsForToken(address).catch(() => ({ pools: [], included: [] }));
-  const pools = gecko.pools.map((p) => poolRow(p, gecko.included));
-  const volume24hUsd = pools.reduce((s, p) => s + (p.volume24hUsd || 0), 0);
-  const tax = launch.tax;
-  const avgTaxPct = tax
-    ? [tax.buyTaxPct, tax.sellTaxPct].filter((v) => v != null)
-      .reduce((s, v, _i, arr) => s + v / arr.length, 0)
-    : null;
+  const launch = await ponsLaunch(address);
+  if (!launch) throw new Error("Not a Pons launch; creator fee data is only available for Pons tokens");
   return {
-    address, name: launch.name, symbol: launch.symbol, type: launch.type,
-    deployer: launch.deployer, admin: launch.admin,
-    feeRecipients: tax?.recipients || [],
-    buyTaxPct: tax?.buyTaxPct ?? null, sellTaxPct: tax?.sellTaxPct ?? null,
-    volume24hUsd: round(volume24hUsd, 2),
-    accruedEstimate24h: avgTaxPct != null && avgTaxPct >= 1 && avgTaxPct <= 10
-      ? feeMath(volume24hUsd, Math.round(avgTaxPct * 100))
-      : null,
-    estimateNote: avgTaxPct == null
-      ? "No v5 tax extension on this token (older v4-style launch): its fee model differs, so no v5 estimate is quoted."
-      : "Estimate applies the Clanker v5 split to the last 24h of pool volume only; it is not a claimable balance.",
-    claimNote: "Claiming requires connecting the fee-recipient wallet on Clanker; Quiverline never signs or claims for you.",
-    source: "Clanker API + GeckoTerminal", timestamp: now(),
+    address, name: launch.name, symbol: launch.symbol, stage: launch.stage,
+    deployer: launch.deployer, feeRecipient: launch.fees?.creatorRecipient || null,
+    payouts: launch.fees?.payouts ?? null,
+    totalVolumeUsd: launch.volumeUsd, tradeCount: launch.tradeCount,
+    accruedEstimate: feeMath(launch.volumeUsd || 0, launch.creatorTaxBps ?? 0),
+    claimNote: "Claiming requires connecting the fee-recipient wallet on Pons; Quiverline never signs or claims for you.",
+    source: "Pons API", timestamp: now(),
   };
 }
 
@@ -401,10 +302,8 @@ async function feeCalculator(args) {
   const volume = Number(args?.volume_usd);
   const taxBps = Number(args?.creator_tax_bps ?? 200);
   if (!Number.isFinite(volume) || volume < 0 || volume > 1e12) throw new Error('"volume_usd" must be a non-negative number');
-  if (!Number.isFinite(taxBps) || taxBps < 100 || taxBps > 1000) {
-    throw new Error('"creator_tax_bps" must be between 100 and 1000 (Clanker v5 creator tax is 1-10%)');
-  }
-  return { ...feeMath(volume, taxBps), source: "Clanker v5 fee rules", timestamp: now() };
+  if (!Number.isFinite(taxBps) || taxBps < 0 || taxBps > 10000) throw new Error('"creator_tax_bps" must be between 0 and 10000');
+  return { ...feeMath(volume, taxBps), source: "Pons fee rules (verified split)", timestamp: now() };
 }
 
 async function walletProfile(args) {
@@ -421,7 +320,7 @@ async function walletProfile(args) {
     isContract: !!code && code !== "0x",
     holdings: null,
     holdingsNote: "Token holdings need an indexer this read-only server does not query; balance/nonce/code are direct RPC reads.",
-    source: "Base RPC", timestamp: now(),
+    source: "Robinhood Chain RPC", timestamp: now(),
   };
 }
 
@@ -457,7 +356,7 @@ async function copycatCheck(args) {
   try {
     const data = await fetchJson(`${DEX}/latest/dex/search?q=${encodeURIComponent(symbol)}`);
     sameSymbol = (data.pairs || [])
-      .filter((p) => p.chainId === "base" && (p.baseToken?.symbol || "").toUpperCase() === symbol)
+      .filter((p) => p.chainId === "robinhood" && (p.baseToken?.symbol || "").toUpperCase() === symbol)
       .map((p) => ({ address: p.baseToken.address, name: p.baseToken.name, dex: p.dexId, liquidityUsd: p.liquidity?.usd ?? null }))
       .filter((t, i, arr) => arr.findIndex((x) => x.address.toLowerCase() === t.address.toLowerCase()) === i)
       .slice(0, 10);
@@ -467,9 +366,9 @@ async function copycatCheck(args) {
     address, symbol,
     verdict: canonical ? (isCanonical ? "CANONICAL" : "COPYCAT") : "UNKNOWN",
     canonicalAddress: canonical,
-    sameSymbolOnBase: sameSymbol,
+    sameSymbolOnRobinhood: sameSymbol,
     note: canonical
-      ? (isCanonical ? "This is the canonical Base contract Quiverline tracks." : "A known Base asset uses this symbol at a different contract. Treat this address as a copycat unless the project itself says otherwise.")
+      ? (isCanonical ? "This is the canonical contract Quiverline tracks." : "A known project uses this symbol at a different contract. Treat this address as a copycat unless the project itself says otherwise.")
       : "No canonical contract tracked for this symbol; compare same-symbol contracts and project channels yourself.",
     sources: ["Quiverline canonical registry", "DexScreener"], timestamp: now(),
   };
@@ -503,39 +402,35 @@ async function tokenSearch(args) {
   if (!q || q.length > 64) throw new Error('"query" must be 1-64 characters');
   if (ADDR.test(q)) return tokenIntel({ address: q });
   const limit = clampLimit(args);
-  try {
-    const rows = (await clankerSearch(q)).map(clankerRow).slice(0, limit);
-    if (rows.length) return { query: q, results: rows, source: "Clanker API (search)", timestamp: now() };
-  } catch { /* fall through to indexers */ }
   const data = await fetchJson(`${DEX}/latest/dex/search?q=${encodeURIComponent(q)}`);
-  const pairs = (data.pairs || []).filter((p) => p.chainId === "base")
+  const pairs = (data.pairs || []).filter((p) => p.chainId === "robinhood")
     .sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0)).slice(0, limit)
     .map((p) => ({
       name: p.baseToken?.name, symbol: p.baseToken?.symbol, address: p.baseToken?.address,
       dex: p.dexId, priceUsd: num(p.priceUsd), volume24hUsd: p.volume?.h24 ?? null,
       liquidityUsd: p.liquidity?.usd ?? null, url: p.url,
     }));
-  if (pairs.length > 0) return { query: q, results: pairs, source: "DexScreener (chain: base) — fallback", timestamp: now() };
-  const gecko = await fetchJson(`${GECKO}/search/pools?query=${encodeURIComponent(q)}&network=base&include=dex,base_token,quote_token`);
+  if (pairs.length > 0) return { query: q, results: pairs, source: "DexScreener", timestamp: now() };
+  const gecko = await fetchJson(`${GECKO}/search/pools?query=${encodeURIComponent(q)}&network=robinhood&include=dex,base_token,quote_token`);
   const rows = (gecko.data || []).map((p) => poolRow(p, gecko.included || []))
     .sort((a, b) => (b.liquidityUsd || 0) - (a.liquidityUsd || 0)).slice(0, limit);
-  if (rows.length === 0) throw new Error(`No Base pairs found for "${q}"`);
-  return { query: q, results: rows, source: "GeckoTerminal (network: base) — fallback", timestamp: now() };
+  if (rows.length === 0) throw new Error(`No Robinhood Chain pairs found for "${q}"`);
+  return { query: q, results: rows, source: "GeckoTerminal", timestamp: now() };
 }
 
 const TOOLS = [
-  { name: "chain_status", description: "Base (8453) latest block and gas price, direct from RPC.", inputSchema: { type: "object", properties: {} }, run: chainStatus },
-  { name: "guard_check", description: "Transparent 0-100 safety score with per-factor reasons and PASS/WARN/BLOCK verdict for a Base token contract.", inputSchema: { type: "object", properties: { address: { type: "string", description: "Token contract address (0x...)" } }, required: ["address"] }, run: guardCheck },
-  { name: "token_intel", description: "Token profile: Clanker launch data, pools, price, volume, liquidity, socials.", inputSchema: { type: "object", properties: { address: { type: "string" } }, required: ["address"] }, run: tokenIntel },
-  { name: "most_traded", description: "Most-traded Clanker tokens on Base ranked by 24h volume (Clanker trending API; GeckoTerminal/DexScreener Base fallback, labelled).", inputSchema: { type: "object", properties: { limit: { type: "number", description: "1-25, default 10" } } }, run: mostTraded },
-  { name: "launches_feed", description: "Newest Clanker launches on Base.", inputSchema: { type: "object", properties: { limit: { type: "number" } } }, run: launchesFeed },
-  { name: "creator_fees", description: "Clanker creator fee data for a token: buy/sell tax, fee recipients, and a Clanker v5 estimate on 24h volume.", inputSchema: { type: "object", properties: { address: { type: "string" } }, required: ["address"] }, run: creatorFees },
-  { name: "fee_calculator", description: "Clanker v5 fee split for a given volume and creator tax (1-10%): Clanker takes max(10% of the tax, 0.5% of the trade) capped at 1%, the rest goes to the creator.", inputSchema: { type: "object", properties: { volume_usd: { type: "number" }, creator_tax_bps: { type: "number", description: "100-1000, default 200 = 2%" } }, required: ["volume_usd"] }, run: feeCalculator },
+  { name: "chain_status", description: "Robinhood Chain (4663) latest block and gas price, direct from RPC.", inputSchema: { type: "object", properties: {} }, run: chainStatus },
+  { name: "guard_check", description: "Transparent 0-100 safety score with per-factor reasons and PASS/WARN/BLOCK verdict for a Robinhood Chain token contract.", inputSchema: { type: "object", properties: { address: { type: "string", description: "Token contract address (0x...)" } }, required: ["address"] }, run: guardCheck },
+  { name: "token_intel", description: "Token profile: Pons launch data, pools, price, volume, liquidity, socials.", inputSchema: { type: "object", properties: { address: { type: "string" } }, required: ["address"] }, run: tokenIntel },
+  { name: "most_traded", description: "Most-traded Pons tokens on Robinhood Chain ranked by 24h volume (public indexer).", inputSchema: { type: "object", properties: { limit: { type: "number", description: "1-25, default 10" } } }, run: mostTraded },
+  { name: "launches_feed", description: "Newest Pons pools/launches on Robinhood Chain.", inputSchema: { type: "object", properties: { limit: { type: "number" } } }, run: launchesFeed },
+  { name: "creator_fees", description: "Pons creator fee data for a token: creator tax, total volume, accrued fee estimate, fee recipient, payouts.", inputSchema: { type: "object", properties: { address: { type: "string" } }, required: ["address"] }, run: creatorFees },
+  { name: "fee_calculator", description: "Pons fee split for a given volume and creator tax (0.7% creator base + 100% of creator tax; 0.3% Pons).", inputSchema: { type: "object", properties: { volume_usd: { type: "number" }, creator_tax_bps: { type: "number", description: "Default 200 = 2%" } }, required: ["volume_usd"] }, run: feeCalculator },
   { name: "wallet_profile", description: "Read-only wallet profile via RPC: native balance, transaction count, contract or EOA.", inputSchema: { type: "object", properties: { address: { type: "string" } }, required: ["address"] }, run: walletProfile },
   { name: "quote_simulate", description: "Estimate-only buy/sell quote from current pool price and liquidity. Not executable; Quiverline never trades.", inputSchema: { type: "object", properties: { address: { type: "string" }, side: { type: "string", enum: ["buy", "sell"] }, amount_usd: { type: "number" } }, required: ["address", "amount_usd"] }, run: quoteSimulate },
-  { name: "copycat_check", description: "Check whether a contract is the canonical Base one for its symbol (WETH/USDC) or a same-symbol copycat.", inputSchema: { type: "object", properties: { address: { type: "string" }, symbol: { type: "string" } }, required: ["address"] }, run: copycatCheck },
+  { name: "copycat_check", description: "Check whether a contract is the canonical one for its symbol or a same-symbol copycat.", inputSchema: { type: "object", properties: { address: { type: "string" }, symbol: { type: "string" } }, required: ["address"] }, run: copycatCheck },
   { name: "risk_check", description: "Deterministic policy check for a planned action. Unlimited approvals and key/seed sharing are BLOCKed.", inputSchema: { type: "object", properties: { action: { type: "string", description: "What the agent plans to do" }, contract: { type: "string" }, amount_usd: { type: "number" }, unlimited_approval: { type: "boolean" } }, required: ["action"] }, run: riskCheck },
-  { name: "token_search", description: "Search Base/Clanker tokens by name/symbol, or pass a contract address for full intel.", inputSchema: { type: "object", properties: { query: { type: "string" }, limit: { type: "number" } }, required: ["query"] }, run: tokenSearch },
+  { name: "token_search", description: "Search Robinhood Chain tokens by name/symbol, or pass a contract address for full intel.", inputSchema: { type: "object", properties: { query: { type: "string" }, limit: { type: "number" } }, required: ["query"] }, run: tokenSearch },
 ];
 
 // ------------------------------------------------------------- protocol ---
@@ -557,7 +452,7 @@ async function handleMessage(msg) {
           protocolVersion: PROTOCOLS.includes(wanted) ? wanted : PROTOCOLS[0],
           capabilities: { tools: { listChanged: false } },
           serverInfo: SERVER,
-          instructions: "Quiverline read-only MCP for Base (8453) + Clanker. No auth needed. Tools never sign, send, or approve anything; the user signs every transaction themselves. Never send private keys or seed phrases to this server.",
+          instructions: "Quiverline read-only MCP for Robinhood Chain (4663) + Pons. No auth needed. Tools never sign, send, or approve anything; the user signs every transaction themselves. Never send private keys or seed phrases to this server.",
         });
       }
       case "notifications/initialized":
@@ -611,7 +506,7 @@ export default async function handler(req, res) {
   if (req.method === "GET") {
     return res.status(200).json({
       name: "Quiverline MCP", transport: "streamable-http", endpoint: "/mcp",
-      chain: "Base (8453)", auth: "none (read-only tools)",
+      chain: "Robinhood Chain (4663)", auth: "none (read-only tools)",
       tools: TOOLS.map((t) => t.name),
       note: "POST JSON-RPC 2.0 MCP messages here. This server never signs or sends transactions.",
     });
