@@ -1430,7 +1430,7 @@ body.menu-open{overflow:hidden}
   .mm-panel{transition:none}
 }
 
-/* --- GitHub links: header icon, menu item, footer pill (X comes later) --- */
+/* --- GitHub links: header icon, menu item, footer pill --- */
 .gh-head{display:grid;place-items:center;width:40px;height:40px;flex:none;border:1px solid var(--line);
   border-radius:8px;color:var(--text2);text-decoration:none;background:rgba(255,255,255,.03);
   transition:color .2s,border-color .2s,background .2s,transform .2s cubic-bezier(.2,.8,.2,1)}
@@ -1461,10 +1461,6 @@ body.menu-open{overflow:hidden}
   .gh-head{display:grid;width:38px;height:38px}
   .burger{padding:0 15px;height:40px}
 }
-/* X slot: no confirmed handle yet, so it stays visibly inactive — no fake link */
-.x-head.is-off{opacity:.42;cursor:not-allowed}
-.x-head.is-off:hover{transform:none;border-color:var(--line);background:rgba(255,255,255,.03);color:var(--text2)}
-
 /* --- wallet sheet: shown when no injected provider exists (phone browsers) --- */
 .toast{z-index:340}
 .wsheet{position:fixed;inset:0;z-index:320;display:none}
@@ -1571,7 +1567,6 @@ body.menu-open{overflow:hidden}
       <a href="#features">Features</a><a href="#quickstart">Docs</a><a href="#faq">FAQ</a>
     </nav>
     <div class="hact">
-      <span class="gh-head x-head is-off" role="img" aria-label="X — coming soon, no official account yet" title="X — coming soon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.451-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644Z"/></svg></span>
       <a class="gh-head" href="https://github.com/quiverline" target="_blank" rel="noopener" aria-label="Quiverline on GitHub" title="Quiverline on GitHub"><svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
       <button class="wallet" id="walletBtn" type="button">Connect wallet</button>
       <a class="btn solid" href="#setup">Set up your agent</a>
@@ -2596,7 +2591,7 @@ body.menu-open{overflow:hidden}
     </a>
     <div class="wcopy">
       <code>https://quiverline.xyz</code>
-      <button type="button" data-copy="https://quiverline.xyz">Copy link</button>
+      <button type="button" data-copy="https://quiverline.xyz">Copy for wallet</button>
     </div>
     <p class="wsheet-note">Wallet didn't open, or yours isn't listed? <b>Copy the link</b> and paste it into your wallet's Browser or Discover tab. Quiverline never asks for a seed phrase or private key — anything that does is not Quiverline.</p>
   </div>
