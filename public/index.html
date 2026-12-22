@@ -695,8 +695,11 @@ input[type=text]:focus{box-shadow:inset 0 2px 8px rgba(0,0,0,.6),0 0 0 3px rgba(
 .brow:nth-child(6){animation-delay:.19s}.brow:nth-child(7){animation-delay:.23s}
 .brow:nth-child(8){animation-delay:.27s}.brow:nth-child(n+9){animation-delay:.31s}
 .brow:not(.head):hover{background:linear-gradient(90deg,rgba(127,227,176,.08),rgba(127,227,176,.015) 65%,transparent)}
-.brow .rank{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;
+.brow .rank{position:relative;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;
+  overflow:hidden;flex:none;color:var(--mint);
   border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03)}
+.brow .rank .rank-init{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.04em;line-height:1}
+.brow .rank img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;background:#141714}
 .brow:nth-child(2) .rank{color:#03130a;background:linear-gradient(180deg,#c2f2d7,var(--mint2));
   border-color:transparent;font-weight:600;box-shadow:0 0 18px -4px rgba(127,227,176,.8)}
 .guardlink{transition:transform .18s,border-color .18s,color .18s,background .18s}
@@ -858,7 +861,7 @@ input[type=text]:focus{box-shadow:inset 0 2px 8px rgba(0,0,0,.6),0 0 0 3px rgba(
     box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 18px 40px -24px rgba(0,0,0,.95)}
   .quick-arc{top:8px;opacity:.6}
   .term-foot{gap:6px 14px;font-size:9.5px}
-  .brow .rank{width:26px;height:26px}
+  .brow .rank{width:30px;height:30px}
   .wordmark{margin-bottom:-10px}
   .token-band .rings-bg{opacity:.26}
 }
@@ -1004,7 +1007,7 @@ header .brand-logo,header .brand span{position:relative}
    Desktop keeps the table; on a phone each row becomes a card with labeled
    stats instead of hiding price and liquidity. The footer strip carries
    where the ranking came from and what the RPC could (or couldn't) verify. */
-.brow{grid-template-columns:40px minmax(150px,1.5fr) 1fr 1fr 1.15fr 104px}
+.brow{grid-template-columns:44px minmax(150px,1.5fr) 1fr 1fr 1.15fr 104px}
 .bstats{display:contents}
 .brow .num em{display:none}
 .brow .tok b{overflow-wrap:anywhere}
@@ -1033,17 +1036,19 @@ header .brand-logo,header .brand span{position:relative}
 .board-msg .retrybtn{margin-top:18px}
 .board-head .copybtn[disabled]{opacity:.45;cursor:wait}
 @media(max-width:1020px){
-  .brow{grid-template-columns:34px minmax(0,1fr) 104px;gap:12px 14px;align-items:start;
+  .brow{grid-template-columns:38px minmax(0,1fr) 104px;gap:12px 14px;align-items:start;
     grid-template-areas:"rank tok act" "stats stats stats"}
   .brow.head{display:none}
-  .brow .rank{grid-area:rank}.brow .tok{grid-area:tok}.brow .bact{grid-area:act}
+  .brow .rank{grid-area:rank;width:34px;height:34px}.brow .tok{grid-area:tok}.brow .bact{grid-area:act}
   .bstats{grid-area:stats;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   .brow .num em{display:block;font-style:normal;font-family:var(--mono);font-size:9.5px;
     letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:3px}
   .brow .hide-m{display:block}
 }
 @media(max-width:640px){
-  .brow{grid-template-columns:28px minmax(0,1fr) 88px;padding:14px}
+  .brow{grid-template-columns:34px minmax(0,1fr) 88px;padding:14px}
+  .brow .rank{width:30px;height:30px}
+  .brow .rank .rank-init{font-size:10px}
   .bstats{gap:10px;padding-top:2px}
   .brow .num{font-size:12.5px;overflow-wrap:anywhere}
   .board-foot{font-size:10.5px;padding:12px 14px}
@@ -3223,14 +3228,66 @@ function checkChain(){
   });
 }
 
+/* Token logos: each row's circle shows the token's own logo, never a rank
+   number. GeckoTerminal's included image_url is usually null on this
+   chain, so DexScreener's info.imageUrl fills the gaps for the rows that
+   can actually appear (top 10 by volume, newest 10 for Radar). A row
+   with no logo from either source keeps its symbol initials instead. */
+function logoUrl(u){
+  return (typeof u==="string"&&/^https:\/\//i.test(u))?u:null;
+}
+function enrichLogos(rows){
+  var radar=rows.filter(function(r){return r.created})
+    .slice().sort(function(a,b){return b.created-a.created}).slice(0,10);
+  var seen={},addrs=[];
+  rows.slice(0,10).concat(radar).forEach(function(r){
+    if(r.logo||!/^0x[0-9a-fA-F]{40}$/.test(r.token||""))return;
+    var k=r.token.toLowerCase();
+    if(seen[k]||addrs.length>=30)return;
+    seen[k]=1;addrs.push(k);
+  });
+  if(!addrs.length)return Promise.resolve(rows);
+  return fetchJSON(DS+"/tokens/"+addrs.join(","),
+    {headers:{Accept:"application/json"}},8000)
+    .then(function(j){
+      var byToken={};
+      (j.pairs||[]).forEach(function(p){
+        if(!p||p.chainId!=="robinhood"||!p.baseToken||!p.baseToken.address)return;
+        var logo=logoUrl(p.info&&p.info.imageUrl);
+        var k=String(p.baseToken.address).toLowerCase();
+        if(logo&&!byToken[k])byToken[k]=logo;
+      });
+      rows.forEach(function(r){
+        if(!r.logo&&byToken[String(r.token).toLowerCase()])
+          r.logo=byToken[String(r.token).toLowerCase()];
+      });
+      return rows;
+    })
+    .catch(function(){return rows});
+}
+
 /* --- layer 1: GeckoTerminal, the four Pons venues by name --- */
 function gtBoard(){
   var dexes=Object.keys(PONS_DEXES);
   return fetchWithRetries(dexes,function(d){
     /* sort matters: the default page is ordered by transaction count, so a
        high-volume pool with few, large trades could fall off it entirely */
-    return gtFetch("/dexes/"+d+"/pools?page=1&sort=h24_volume_usd_desc")
-      .then(function(j){return (j.data||[]).filter(function(p){return p&&p.attributes})});
+    return gtFetch("/dexes/"+d+"/pools?page=1&sort=h24_volume_usd_desc&include=base_token")
+      .then(function(j){
+        var logos={};
+        (j.included||[]).forEach(function(t){
+          var logo=logoUrl(t&&t.attributes&&t.attributes.image_url);
+          if(!logo)return;
+          if(t.id)logos[t.id]=logo;
+          if(t.attributes.address)logos[String(t.attributes.address).toLowerCase()]=logo;
+        });
+        return (j.data||[]).filter(function(p){return p&&p.attributes}).map(function(p){
+          var rel=p.relationships&&p.relationships.base_token&&p.relationships.base_token.data;
+          var token=poolToken(p,"base_token");
+          p._logo=(rel&&logos[rel.id])||(token&&logos[token.toLowerCase()])||null;
+          return p;
+        });
+      });
   },function(have,n){
     boardStatus(have
       ? "Some Pons venues didn't answer — retrying those ("+(n+2)+" of 3)…"
@@ -3247,6 +3304,7 @@ function gtBoard(){
         if(!token)return;
         var tx=(a.transactions&&a.transactions.h24)||{};
         rows.push({token:token,pool:pool,pair:a.name||symbolOf(p),symbol:symbolOf(p),
+          logo:p._logo||null,
           venue:PONS_DEXES[poolDex(p)]||PONS_DEXES[d]||d,
           price:num(a.base_token_price_usd),
           vol:num(a.volume_usd&&a.volume_usd.h24),
@@ -3259,7 +3317,9 @@ function gtBoard(){
     });
     rows.sort(function(a,b){return (b.vol||0)-(a.vol||0)});
     var failed=dexes.filter(function(d){return !r.results[d]});
-    return {rows:rows.slice(0,10),all:rows,failed:failed,errors:r.errors,attempts:r.attempts,dexes:dexes};
+    return enrichLogos(rows).then(function(){
+      return {rows:rows.slice(0,10),all:rows,failed:failed,errors:r.errors,attempts:r.attempts,dexes:dexes};
+    });
   });
 }
 
@@ -3287,6 +3347,7 @@ function dsBoard(){
         var row={token:p.baseToken.address,pool:p.pairAddress,
           pair:(p.baseToken.symbol||"?")+" / "+((p.quoteToken&&p.quoteToken.symbol)||"?"),
           symbol:p.baseToken.symbol||"?",
+          logo:logoUrl(p.info&&p.info.imageUrl),
           venue:String(p.dexId||"unknown dex")+((p.labels&&p.labels.length)?" "+p.labels.join("/"):""),
           price:num(p.priceUsd),vol:num(p.volume&&p.volume.h24),
           chg:num(p.priceChange&&p.priceChange.h24),
@@ -3298,7 +3359,10 @@ function dsBoard(){
             ? p.url : "https://dexscreener.com/robinhood/"+p.pairAddress};
         /* one pool per token here, or three stablecoin pools eat the board */
         var t=row.token.toLowerCase();
-        if(!byToken[t]||(row.vol||0)>(byToken[t].vol||0))byToken[t]=row;
+        if(!byToken[t]||(row.vol||0)>(byToken[t].vol||0)){
+          if(byToken[t]&&!row.logo&&byToken[t].logo)row.logo=byToken[t].logo;
+          byToken[t]=row;
+        }else if(!byToken[t].logo&&row.logo)byToken[t].logo=row.logo;
       });
     });
     var rows=Object.keys(byToken).map(function(t){return byToken[t]});
@@ -3348,7 +3412,7 @@ function paintBoard(){
   $("#boardSource").innerHTML=meta.source;
   $("#boardStamp").textContent="updated "+new Date().toLocaleTimeString();
   var body=$("#boardBody");
-  body.innerHTML='<div class="brow head"><span>#</span><span>Token / pair</span><span>Price</span><span>24h volume</span><span>Liquidity</span><span></span></div>'+
+  body.innerHTML='<div class="brow head"><span aria-hidden="true"></span><span>Token / pair</span><span>Price</span><span>24h volume</span><span>Liquidity</span><span></span></div>'+
     rows.map(function(r,i){
       var val=[];
       if(r.fdv)val.push("FDV "+money(r.fdv));
@@ -3356,7 +3420,9 @@ function paintBoard(){
       var flow=r.traders!=null?r.traders.toLocaleString("en-US")+" traders"
         :r.trades!=null?r.trades.toLocaleString("en-US")+" trades":null;
       var pair=r.pair.indexOf(r.symbol)===0?r.pair.slice(r.symbol.length).trim():"";
-      return '<div class="brow"><span class="rank">'+String(i+1).padStart(2,"0")+"</span>"+
+      var initials=(String(r.symbol||"").replace(/[^A-Za-z0-9]/g,"").slice(0,2).toUpperCase())||"?";
+      return '<div class="brow"><span class="rank" aria-hidden="true"><span class="rank-init">'+esc(initials)+"</span>"+
+        (r.logo?'<img src="'+esc(r.logo)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">':"")+"</span>"+
       '<span class="tok"><b>'+esc(r.symbol)+(pair?" <small>"+esc(pair)+"</small>":"")+"</b><code>"+
         esc(r.token.slice(0,8))+"…"+esc(r.token.slice(-4))+" · "+esc(r.venue)+
         (boardView==="radar"&&poolAge(r.created)?" · "+esc(poolAge(r.created)):"")+"</code></span>"+
@@ -3374,6 +3440,12 @@ function paintBoard(){
         '<a class="dslink" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">DEXSCREENER ↗</a>'+
       "</span></div>";
     }).join("");
+  /* A logo that fails to load removes itself, leaving the initials. */
+  $$(".rank img",body).forEach(function(img){
+    function drop(){if(img.parentNode)img.parentNode.removeChild(img)}
+    img.addEventListener("error",drop);
+    if(img.complete&&img.naturalWidth===0)drop();
+  });
   $$("[data-guard]",body).forEach(function(b){b.addEventListener("click",function(){
     $("#guardInput").value=b.getAttribute("data-guard");
     document.getElementById("guard").scrollIntoView({behavior:reduced?"auto":"smooth"});
