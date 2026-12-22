@@ -424,7 +424,7 @@ footer{background:var(--tone3);color:#000;overflow:hidden;padding:80px 0 0}
 
 /* film grain over everything, barely there */
 body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;opacity:.05;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+  background-image:url("/logo.png xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
 
 /* header: smoked glass, mint hairline, nav underlines */
 header{background:rgba(2,4,3,.86);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border-bottom:none}
@@ -440,10 +440,10 @@ nav.main a:hover::after{transform:scaleX(1)}
 /* eyebrow becomes a small arrow, not a dash */
 .eyebrow{letter-spacing:.06em}
 .eyebrow::before{width:34px;height:10px;background:none;opacity:1;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 10'%3E%3Cpath d='M1 5h26' stroke='%237FE3B0' stroke-width='1.6' stroke-linecap='round' stroke-dasharray='3 3'/%3E%3Cpath d='M25 1.5 31 5l-6 3.5' fill='none' stroke='%237FE3B0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M1 5l4-3.5M1 5l4 3.5' stroke='%23FF6A2B' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image:url("/logo.png xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 10'%3E%3Cpath d='M1 5h26' stroke='%237FE3B0' stroke-width='1.6' stroke-linecap='round' stroke-dasharray='3 3'/%3E%3Cpath d='M25 1.5 31 5l-6 3.5' fill='none' stroke='%237FE3B0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M1 5l4-3.5M1 5l4 3.5' stroke='%23FF6A2B' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:center}
 .light .eyebrow::before,.statement .eyebrow::before,.privacy .eyebrow::before,footer .eyebrow::before{
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 10'%3E%3Cpath d='M1 5h26' stroke='%230A7A4B' stroke-width='1.6' stroke-linecap='round' stroke-dasharray='3 3'/%3E%3Cpath d='M25 1.5 31 5l-6 3.5' fill='none' stroke='%230A7A4B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M1 5l4-3.5M1 5l4 3.5' stroke='%23FF6A2B' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")}
+  background-image:url("/logo.png xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 10'%3E%3Cpath d='M1 5h26' stroke='%230A7A4B' stroke-width='1.6' stroke-linecap='round' stroke-dasharray='3 3'/%3E%3Cpath d='M25 1.5 31 5l-6 3.5' fill='none' stroke='%230A7A4B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M1 5l4-3.5M1 5l4 3.5' stroke='%23FF6A2B' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")}
 h1 .u,h2 .u,.quick .giant .u,.statement .big .u{border-bottom:none;padding-bottom:.06em;
   background-image:linear-gradient(90deg,var(--fletch),var(--mint2) 45%,var(--mint));
   background-repeat:no-repeat;background-position:0 100%;background-size:100% 3px}
@@ -1555,26 +1555,45 @@ body.menu-open .burger svg{transform:rotate(180deg)}
 .hsoc a,.hsoc .hsoc-off{display:grid;place-items:center;width:38px;height:40px;color:#c9c4d6;text-decoration:none;transition:color .2s}
 .hsoc a:hover{color:#fff}
 .hsoc .hsoc-off{color:#655f73;cursor:default}
-.burger{position:relative;border:none;border-radius:0;background:none;height:42px;padding:11px 15px;
-  font-size:12.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#fff}
-.burger::before,.burger::after{content:"";position:absolute;width:8px;height:8px;pointer-events:none;
+.burger{position:relative;border:none;border-radius:0;background:none;height:46px;padding:13px 18px;margin-left:12px;
+  font-size:14.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#fff}
+.burger::before,.burger::after{content:"";position:absolute;width:10px;height:10px;pointer-events:none;
   transition:translate .35s cubic-bezier(.2,.8,.2,1)}
-.burger::before{left:0;top:0;border-left:1.5px solid #a78bfa;border-top:1.5px solid #a78bfa}
-.burger::after{right:0;bottom:0;border-right:1.5px solid #c4b5fd;border-bottom:1.5px solid #c4b5fd}
+/* bracket arms carry the logo gradient: gold -> orange (top-left) -> purple (bottom-right) */
+.burger::before{left:0;top:0;filter:drop-shadow(0 0 4px rgba(255,140,60,.35));
+  background:linear-gradient(90deg,#f5b301,#ff6a2b) top left/100% 1.5px no-repeat,
+  linear-gradient(180deg,#f5b301,#ff8a3d) top left/1.5px 100% no-repeat}
+.burger::after{right:0;bottom:0;filter:drop-shadow(0 0 4px rgba(167,139,250,.4));
+  background:linear-gradient(90deg,#ff6a2b,#a78bfa) bottom right/100% 1.5px no-repeat,
+  linear-gradient(180deg,#ff8a3d,#a78bfa) bottom right/1.5px 100% no-repeat}
 .burger:hover,.burger:active{border-color:transparent;background:none}
 .burger:hover::before{translate:-3px -3px}
 .burger:hover::after{translate:3px 3px}
 .burger{flex:none;white-space:nowrap}
 .burger .burger-label{display:block;width:auto;height:auto;background:none;margin:0}
+/* logo gradient, kept quiet: header hairline, menu foot line, mark glow, MENU hover */
+header::after{background:linear-gradient(90deg,transparent,rgba(245,179,1,.38) 22%,rgba(255,106,43,.42) 48%,rgba(167,139,250,.5) 76%,transparent)}
+header .brand-logo{filter:drop-shadow(0 4px 14px rgba(124,58,237,.45)) drop-shadow(0 0 9px rgba(245,179,1,.28))}
+.mm-foot{border-top-color:transparent;
+  background-image:linear-gradient(90deg,rgba(245,179,1,.35),rgba(255,106,43,.4),rgba(167,139,250,.45));
+  background-size:100% 1px;background-repeat:no-repeat;background-position:top left}
+.burger{transition:border-color .2s,background .2s,text-shadow .3s}
+.burger:hover{text-shadow:0 0 16px rgba(255,140,60,.35),0 0 26px rgba(167,139,250,.3)}
 @media(max-width:640px){
   .hbar{padding:0 14px;gap:8px}
   .brand{font-size:17px;gap:7px}
   header .brand-logo{height:32px}
   .hsoc a,.hsoc .hsoc-off{width:30px}
-  .burger{padding:11px 10px;font-size:12px;letter-spacing:.18em}
+  .burger{padding:12px 14px;font-size:13.5px;letter-spacing:.2em;margin-left:10px}
   .hact{gap:2px}
 }
 @media(max-width:640px){#mmenu{padding-top:72px}.mm-scroll{padding-inline:20px}.mm-foot{padding-inline:20px}}
+@media(max-width:380px){
+  .brand{font-size:15.5px;gap:5px}
+  header .brand-logo{height:28px}
+  .hsoc a,.hsoc .hsoc-off{width:26px}
+  .burger{margin-left:8px}
+}
 </style>
 </head>
 <body>
