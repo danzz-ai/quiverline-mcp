@@ -873,11 +873,10 @@ input[type=text]:focus{box-shadow:inset 0 2px 8px rgba(0,0,0,.6),0 0 0 3px rgba(
 
 /* ---------- Quiverline logo (Danz's transparent PNG, never redrawn) ---------- */
 /* One file everywhere. Height drives the size and width stays auto, so the
-   638x453 ratio can't squash; nothing sits on a plate, the mark's own gold
-   and purple carry on the black sections and on the pale footer alike. */
+   887x685 ratio can't squash; nothing sits on a plate, the mark's own green carries on the black sections and on the pale footer alike. */
 .brand-logo,.hero-logo img,.token-logo,.mmenu-brand img,.fic-logo img{display:block;width:auto;object-fit:contain}
 header .brand{gap:12px}
-header .brand-logo{height:46px;filter:drop-shadow(0 4px 14px rgba(88,28,135,.45))}
+header .brand-logo{height:46px;filter:drop-shadow(0 4px 14px rgba(16,185,129,.35))}
 footer .brand{display:inline-flex;align-items:center;gap:12px;padding:0;font-size:19px;font-weight:600;color:#000}
 footer .brand-logo{height:56px}
 .mmenu a.mmenu-brand{justify-content:flex-start;gap:12px;padding:16px 2px;font-weight:600;letter-spacing:-.02em;font-size:18px}
@@ -886,15 +885,15 @@ footer .brand-logo{height:56px}
 .hero .wrap{padding-top:54px}
 .hero-logo{position:relative;margin:0 auto 30px;width:fit-content;animation:rise .65s cubic-bezier(.2,.7,.2,1) backwards}
 .hero-logo::before{content:"";position:absolute;inset:-26% -18%;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(124,58,237,.26),rgba(245,179,1,.08) 58%,transparent 78%)}
+  background:radial-gradient(closest-side,rgba(52,211,153,.22),rgba(52,211,153,.06) 58%,transparent 78%)}
 .hero-logo img{position:relative;width:clamp(238px,27vw,318px);height:auto;
-  filter:drop-shadow(0 22px 46px rgba(76,29,149,.5)) drop-shadow(0 0 28px rgba(245,179,1,.13))}
+  filter:drop-shadow(0 22px 46px rgba(6,95,70,.5)) drop-shadow(0 0 28px rgba(52,211,153,.18))}
 
 /* token band: target rings step back so the mark reads clean on top of them */
 .token-band .rings-bg{opacity:.36;filter:none}
 .token-logo{position:absolute;right:42px;top:50%;transform:translateY(-50%);z-index:1;
   width:322px;max-width:31%;height:auto;pointer-events:none;
-  filter:drop-shadow(0 22px 46px rgba(76,29,149,.55)) drop-shadow(0 0 26px rgba(245,179,1,.12))}
+  filter:drop-shadow(0 22px 46px rgba(6,95,70,.55)) drop-shadow(0 0 26px rgba(52,211,153,.16))}
 
 /* $QUIVERLINE feature tile: wider and dark, so the mark isn't squeezed or washed out */
 .fic-logo{width:64px;border-color:rgba(167,139,250,.38);
@@ -1578,7 +1577,7 @@ body.menu-open .burger svg{transform:rotate(180deg)}
 .burger .burger-label{display:block;width:auto;height:auto;background:none;margin:0}
 /* logo gradient, kept quiet: header hairline, menu foot line, mark glow, MENU hover */
 header::after{background:linear-gradient(90deg,transparent,rgba(245,179,1,.38) 22%,rgba(255,106,43,.42) 48%,rgba(167,139,250,.5) 76%,transparent)}
-header .brand-logo{filter:drop-shadow(0 4px 14px rgba(124,58,237,.45)) drop-shadow(0 0 9px rgba(245,179,1,.28))}
+header .brand-logo{filter:drop-shadow(0 4px 14px rgba(16,185,129,.4)) drop-shadow(0 0 9px rgba(52,211,153,.3))}
 .mm-foot{border-top-color:transparent;
   background-image:linear-gradient(90deg,rgba(245,179,1,.35),rgba(255,106,43,.4),rgba(167,139,250,.45));
   background-size:100% 1px;background-repeat:no-repeat;background-position:top left}
@@ -1604,7 +1603,7 @@ header .brand-logo{filter:drop-shadow(0 4px 14px rgba(124,58,237,.45)) drop-shad
 <body>
 <div id="intro" aria-hidden="true">
   <div class="intro-core">
-    <div class="intro-logo"><img src="/logo.png" alt="" width="638" height="453" fetchpriority="high" /></div>
+    <div class="intro-logo"><img src="/logo.png" alt="" width="887" height="685" fetchpriority="high" /></div>
     <div class="intro-word">Quiverline<small>YOUR AGENT DRAWS · YOU RELEASE</small></div>
     <div class="intro-line"><i></i></div>
     <div class="intro-skip">TAP OR PRESS ANY KEY TO SKIP</div>
@@ -1647,7 +1646,7 @@ header .brand-logo{filter:drop-shadow(0 4px 14px rgba(124,58,237,.45)) drop-shad
 <header>
   <div class="hbar">
     <a class="brand" href="#top" aria-label="Quiverline home">
-      <img class="brand-logo" src="/logo.png" alt="" width="638" height="453" />
+      <img class="brand-logo" src="/logo.png" alt="" width="887" height="685" />
       <span>Quiverline</span>
     </a>
     <nav class="main" aria-label="Main">
@@ -1719,7 +1718,7 @@ header .brand-logo{filter:drop-shadow(0 4px 14px rgba(124,58,237,.45)) drop-shad
 <!-- hero -->
 <section class="hero">
   <div class="wrap">
-    <div class="hero-logo"><img src="/logo.png" alt="Quiverline logo — a gold and purple Q with three arrows rising from it" width="638" height="453" fetchpriority="high" /></div>
+    <div class="hero-logo"><img src="/logo.png" alt="Quiverline logo — a green Q with an arrow" width="887" height="685" fetchpriority="high" /></div>
     <h1>Let your agent draw.<br/>You <span class="u">release</span> the arrow.</h1>
     <p class="lead">An MCP server for Robinhood Chain and Pons. Your agent researches and risk-checks. <b>You sign.</b></p>
     <div class="hero-cta"><a class="btn solid" href="#setup">Set up your agent</a> <a class="btn" href="#guard">Try Guard free</a> <a class="btn" href="/launch.html">Launch on Pons →</a></div>
@@ -2214,7 +2213,7 @@ header .brand-logo{filter:drop-shadow(0 4px 14px rgba(124,58,237,.45)) drop-shad
     <div class="eyebrow">Token</div>
     <h2>No token yet.</h2>
     <div class="token-band" id="token">
-      <img class="token-logo" src="/logo.png" alt="Quiverline logo" width="638" height="453" loading="lazy" />
+      <img class="token-logo" src="/logo.png" alt="Quiverline logo" width="887" height="685" loading="lazy" />
       <svg class="rings-bg" width="340" height="340" viewBox="0 0 340 340" aria-hidden="true">
         <circle cx="170" cy="170" r="160" fill="none" stroke="#333" stroke-width="1.5"/>
         <circle cx="170" cy="170" r="122" fill="none" stroke="#1f1f1f" stroke-width="26"/>
@@ -2365,7 +2364,7 @@ policy says the agent is frozen, prepare nothing and say why.</pre>
     <div class="foot-grid">
       <div>
         <a class="brand" href="#top">
-          <img class="brand-logo" src="/logo.png" alt="" width="638" height="453" />
+          <img class="brand-logo" src="/logo.png" alt="" width="887" height="685" />
           <span>Quiverline</span>
         </a>
         <p class="foot-tag">MCP tools for Robinhood Chain and Pons. Your agent draws. You release.</p>
