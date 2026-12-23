@@ -47,7 +47,7 @@ button:disabled{opacity:.45;cursor:not-allowed}.stack{display:grid;gap:12px;marg
 <div><label>Creator tax % (0–10)</label><input id="tax" type="number" min="0" max="10" step="0.1" value="2"></div></div>
 <label>Description</label><textarea id="desc" maxlength="500" placeholder="What is this token?"></textarea>
 <label>Logo image URL (https:// or ipfs://, max 512 characters) *</label><input id="logo" value="https://quiverline.xyz/logo.png" placeholder="https://…/logo.png">
-<div class="hint">Pons menyimpan logo sebagai teks on-chain, maksimal 512 karakter — jadi logo harus berupa link (https/ipfs), bukan upload file. Sudah terisi logo Quiverline; ganti kalau tokennya beda.</div>
+<div class="hint">Pons stores the logo as on-chain text, max 512 characters — so the logo must be a link (https/ipfs), not a file upload. The Quiverline logo is prefilled; change it if your token is different.</div>
 <div class="row"><div><label>Dev buy (ETH, optional)</label><input id="devbuy" type="number" min="0" step="0.001" value="0"></div>
 <div><label>Buyback with creator fees</label><select id="buyback"><option value="0">Off</option><option value="1">On</option></select></div></div>
 <div class="row"><div><label>X / Twitter</label><input id="tw" placeholder="@handle"></div>
@@ -100,25 +100,25 @@ function ethToWei(s){var p=String(s||"0").trim().split(".");var w=BigInt(p[0]||"
 function fmtEth(wei){var s=(Number(wei)/1e18).toFixed(6).replace(/0+$/,"").replace(/\.$/,"");return s+" ETH"}
 function form(){
  var name=$("name").value.trim(),sym=$("symbol").value.trim().toUpperCase(),logo=$("logo").value.trim();
- if(!name)throw new Error("Isi nama token dulu.");
- if(!/^[A-Z0-9]{1,10}$/.test(sym))throw new Error("Symbol 1-10 huruf/angka.");
- if(!logo)throw new Error("Isi logo URL dulu.");
+ if(!name)throw new Error("Enter a token name first.");
+ if(!/^[A-Z0-9]{1,10}$/.test(sym))throw new Error("Symbol must be 1-10 letters/numbers.");
+ if(!logo)throw new Error("Enter a logo URL first.");
  var bl=function(x){return new TextEncoder().encode(x).length};
- if(bl(logo)>512)throw new Error("Logo kepanjangan: "+bl(logo)+" karakter, maksimal 512. Pakai link gambar (https/ipfs), bukan file/data image — itu yang bikin simulasi revert.");
- if(bl(name)>64)throw new Error("Nama kepanjangan: maksimal 64 karakter.");
- if(bl(sym)>16)throw new Error("Symbol kepanjangan: maksimal 16 karakter.");
- if(bl($("desc").value.trim())>2048)throw new Error("Deskripsi kepanjangan: maksimal 2048 karakter.");
- ["tw","tg","dc","web"].forEach(function(id){if(bl($(id).value.trim())>256)throw new Error("Social kepanjangan: maksimal 256 karakter.");});
+ if(bl(logo)>512)throw new Error("Logo is too long: "+bl(logo)+" characters, max 512. Use an image link (https/ipfs), not a file/data image — that is what makes the simulation revert.");
+ if(bl(name)>64)throw new Error("Name is too long: max 64 characters.");
+ if(bl(sym)>16)throw new Error("Symbol is too long: max 16 characters.");
+ if(bl($("desc").value.trim())>2048)throw new Error("Description is too long: max 2048 characters.");
+ ["tw","tg","dc","web"].forEach(function(id){if(bl($(id).value.trim())>256)throw new Error("Social link is too long: max 256 characters.");});
  var tax=Math.round(parseFloat($("tax").value||"0")*100);
- if(!(tax>=0&&tax<=1000))throw new Error("Tax harus 0-10%.");
+ if(!(tax>=0&&tax<=1000))throw new Error("Tax must be 0-10%.");
  return {name:name,sym:sym,logo:logo,tax:tax,devBuy:ethToWei($("devbuy").value)};
 }
 async function prepare(){
- if(!account)throw new Error("Connect wallet dulu.");
+ if(!account)throw new Error("Connect your wallet first.");
  var f=form();
  var fee=BigInt(await call(SEL.fee));
  var can=await call(SEL.can+"000000000000000000000000"+account.slice(2));
- if(BigInt(can)===0n)throw new Error("canLaunch = false untuk wallet ini (launching lagi paused / whitelist).");
+ if(BigInt(can)===0n)throw new Error("canLaunch = false for this wallet (launching is paused / whitelist).");
  var econ=await call(SEL.econ+word(0)+"000000000000000000000000"+ZERO.slice(2));
  lastSalt="0x"+Array.from(crypto.getRandomValues(new Uint8Array(32))).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
  var p=[f.name,f.sym,f.logo,$("desc").value.trim(),
@@ -135,9 +135,9 @@ async function simulate(){
   var r=await fetch("/api/simulate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({from:account,data:pr.data,value:"0x"+pr.value.toString(16)})});
   var j=await r.json();
   if(j.ok)out=j.result;
-  else throw new Error("Factory menolak launch ini"+(j.data&&j.data!=="0x"?" (revert data: "+j.data+")":"")+". Cek: logo link maks 512 karakter, tax 0-10%, saldo cukup buat fee+dev buy+gas.");
+  else throw new Error("The factory rejected this launch"+(j.data&&j.data!=="0x"?" (revert data: "+j.data+")":"")+". Check: logo link max 512 characters, tax 0-10%, enough balance for fee + dev buy + gas.");
  }catch(e){
-  if(/Factory menolak/.test(e.message))throw e;
+  if(/factory rejected/.test(e.message))throw e;
   out=await call(pr.data,"0x"+pr.value.toString(16));
  }
  var token="0x"+out.slice(26,66);
@@ -148,37 +148,37 @@ async function simulate(){
  add("Token (predicted): "+token);
  add("Launch fee: "+fmtEth(pr.fee)+" · Dev buy: "+fmtEth(pr.f.devBuy)+" · Total sent: "+fmtEth(pr.value));
  add("Gas estimate: "+(gas?BigInt(gas).toString()+" units":"—")+" · Balance: "+fmtEth(bal));
- if(bal<pr.value)add("⚠ Balance kurang dari total sent (belum termasuk gas).","warn");
+ if(bal<pr.value)add("⚠ Balance is below the total sent (gas not included yet).","warn");
  add("Creator fee recipient: "+account);
- add("Kalau sudah yakin, tap Launch dan sign di wallet.");
+ add("If you are sure, tap Launch and sign in your wallet.");
  return pr;
 }
 $("connect").onclick=async function(){
  try{
-  if(!window.ethereum){log("Wallet tidak terdeteksi. Buka halaman ini di browser dalam app wallet (MetaMask/Trust/OKX), atau tap link ini di HP: https://metamask.app.link/dapp/quiverline.xyz/launch.html","warn");return}
+  if(!window.ethereum){log("No wallet detected. Open this page in your wallet app browser (MetaMask/Trust/OKX), or tap this link on your phone: https://metamask.app.link/dapp/quiverline.xyz/launch.html","warn");return}
   var accs=await rpc("eth_requestAccounts",[]);account=accs[0];
   try{await rpc("wallet_switchEthereumChain",[{chainId:CHAIN}])}
   catch(e){if(e.code===4902)await rpc("wallet_addEthereumChain",[{chainId:CHAIN,chainName:"Robinhood Chain",nativeCurrency:{name:"Ether",symbol:"ETH",decimals:18},rpcUrls:["https://rpc.mainnet.chain.robinhood.com"],blockExplorerUrls:["https://robinhoodchain.blockscout.com"]}]);
    else throw e}
   var bal=BigInt(await rpc("eth_getBalance",[account,"latest"]));
   $("walletInfo").textContent="Connected: "+account+" · "+fmtEth(bal)+" · chain 4663";
-  $("connect").textContent="Wallet connected ✓";log("Wallet connected. Isi form lalu Simulate.","ok");
- }catch(e){log("Connect gagal: "+(e.message||e),"bad")}
+  $("connect").textContent="Wallet connected ✓";log("Wallet connected. Fill in the form, then Simulate.","ok");
+ }catch(e){log("Connect failed: "+(e.message||e),"bad")}
 };
-$("simulate").onclick=function(){simOk=false;$("launch").disabled=true;simulate().catch(function(e){log("Simulation gagal — tidak ada yang dikirim.\n"+(e.message||JSON.stringify(e)),"bad")})};
+$("simulate").onclick=function(){simOk=false;$("launch").disabled=true;simulate().catch(function(e){log("Simulation failed — nothing was sent.\n"+(e.message||JSON.stringify(e)),"bad")})};
 $("launch").onclick=async function(){
  try{
-  if(!simOk)throw new Error("Simulate dulu.");
+  if(!simOk)throw new Error("Simulate first.");
   log("Re-simulating with fresh terms…");
   var pr=await simulate();
-  add("Menunggu sign di wallet… chain 4663 · to Pons factory · total "+fmtEth(pr.value));
+  add("Waiting for you to sign in your wallet… chain 4663 · to Pons factory · total "+fmtEth(pr.value));
   var hash=await rpc("eth_sendTransaction",[{from:account,to:FACTORY,data:pr.data,value:"0x"+pr.value.toString(16)}]);
   add("Tx sent: "+hash);
   for(var i=0;i<60;i++){
    await new Promise(function(r){setTimeout(r,2000)});
    var rc=await rpc("eth_getTransactionReceipt",[hash]);
    if(rc){
-    if(rc.status!=="0x1"){add("Tx reverted on chain. Token tidak jadi.","bad");return}
+    if(rc.status!=="0x1"){add("Tx reverted on chain. The token was not created.","bad");return}
     var token=null;(rc.logs||[]).forEach(function(l){if(l.topics&&l.topics[0]===EVENT)token="0x"+l.topics[1].slice(26)});
     add("LAUNCHED ✓","ok");if(token)add("Token CA: "+token);
     add("Explorer: https://robinhoodchain.blockscout.com/tx/"+hash);
@@ -186,8 +186,8 @@ $("launch").onclick=async function(){
     return;
    }
   }
-  add("Tx belum terkonfirmasi setelah 2 menit — cek explorer.","warn");
- }catch(e){log("Launch dibatalkan/gagal — cek wallet sebelum coba lagi.\n"+(e.message||JSON.stringify(e)),"bad")}
+  add("Tx not confirmed after 2 minutes — check the explorer.","warn");
+ }catch(e){log("Launch cancelled/failed — check your wallet before trying again.\n"+(e.message||JSON.stringify(e)),"bad")}
 };
 ["name","symbol","logo","tax","devbuy","desc"].forEach(function(id){$(id).addEventListener("input",function(){simOk=false;$("launch").disabled=true})});
 </script></body></html>
