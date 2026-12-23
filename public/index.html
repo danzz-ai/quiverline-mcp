@@ -460,18 +460,14 @@ h1 .u{text-shadow:0 0 34px rgba(127,227,176,.35)}
   radial-gradient(940px 500px at 50% -12%,rgba(127,227,176,.17),transparent 62%),
   radial-gradient(640px 400px at 90% 82%,rgba(127,227,176,.11),transparent 65%),
   radial-gradient(540px 360px at 4% 74%,rgba(255,106,43,.08),transparent 65%),
-  linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
-  linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px),
-  linear-gradient(180deg,#060a08,#000 58%);
-  background-size:auto,auto,auto,56px 56px,56px 56px,auto}
-.hero::before{inset:0;background:
-  radial-gradient(rgba(127,227,176,.5) 1px,transparent 1.7px),
-  radial-gradient(rgba(255,106,43,.45) 1px,transparent 1.7px);
-  background-size:14px 14px,14px 14px;background-position:100% 0,0 100%;
-  -webkit-mask-image:radial-gradient(460px 300px at 98% 0%,#000,transparent 70%),radial-gradient(380px 260px at 0% 100%,#000,transparent 70%);
-  -webkit-mask-composite:source-over;
-  mask-image:radial-gradient(460px 300px at 98% 0%,#000,transparent 70%),radial-gradient(380px 260px at 0% 100%,#000,transparent 70%);
-  mask-composite:add;opacity:.5}
+  linear-gradient(180deg,#060a08,#000 58%)}
+/* thin diagonal arrow lines, quieter than the mockup */
+.hero::before{inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg fill='none' stroke-width='1'%3E%3Cpath d='M-60 420 60 0' stroke='%23FFB02E' stroke-opacity='.16'/%3E%3Cpath d='M30 420 150 0' stroke='%23FF6A2B' stroke-opacity='.13'/%3E%3Cpath d='M120 420 240 0' stroke='%238B5CF6' stroke-opacity='.15'/%3E%3Cpath d='M210 420 330 0' stroke='%237FE3B0' stroke-opacity='.12'/%3E%3Cpath d='M300 420 420 0' stroke='%23FFB02E' stroke-opacity='.16'/%3E%3Cpath d='M390 420 510 0' stroke='%23FF6A2B' stroke-opacity='.13'/%3E%3Cpath d='M138 96l14-4-4 14' stroke='%23FFB02E' stroke-opacity='.28'/%3E%3Cpath d='M318 276l14-4-4 14' stroke='%238B5CF6' stroke-opacity='.26'/%3E%3Cpath d='M48 306l14-4-4 14' stroke='%237FE3B0' stroke-opacity='.24'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:420px 420px;
+  -webkit-mask-image:radial-gradient(120% 90% at 50% 38%,#000 55%,transparent 100%);
+  mask-image:radial-gradient(120% 90% at 50% 38%,#000 55%,transparent 100%);
+  opacity:.75}
 .steps-sec{border-block:none;background:
   radial-gradient(760px 420px at 12% 0%,rgba(127,227,176,.09),transparent 65%),
   radial-gradient(680px 460px at 96% 88%,rgba(127,227,176,.07),transparent 65%),
