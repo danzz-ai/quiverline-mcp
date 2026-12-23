@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Launch on Pons — Quiverline</title>
+<meta name="description" content="Launch a v3 token on Pons (Robinhood Chain 4663) from Quiverline. Simulate first, sign in your own wallet.">
+<link rel="icon" href="/logo.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07080a;color:#f2f0ea;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:#f5c15c}.wrap{max-width:760px;margin:0 auto;padding:28px 18px 80px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:8px}header img{width:44px;height:44px;object-fit:contain}
+h1{font-size:34px;margin:18px 0 6px;letter-spacing:-.02em}.sub{color:#a9a79e;line-height:1.55;margin:0 0 22px}
+.grad{background:linear-gradient(90deg,#f5c15c,#f08a3c,#9b6cf0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:#101216;border:1px solid #23262e;border-radius:18px;padding:20px;margin:16px 0}
+label{display:block;font-size:13px;color:#c9c6bb;margin:16px 0 6px}label:first-child{margin-top:0}
+input,textarea,select{width:100%;background:#0a0b0e;border:1px solid #2a2e38;border-radius:12px;color:#fff;padding:12px 14px;font-size:16px}
+textarea{min-height:84px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+.hint{font-size:12px;color:#8b897f;margin-top:5px;line-height:1.5}
+button{border:0;border-radius:999px;padding:14px 22px;font-size:16px;font-weight:700;cursor:pointer}
+.btn{background:linear-gradient(90deg,#f5c15c,#f08a3c,#9b6cf0);color:#14100a;width:100%}
+.btn2{background:#1b1e26;color:#f2f0ea;border:1px solid #333845;width:100%}
+button:disabled{opacity:.45;cursor:not-allowed}.stack{display:grid;gap:12px;margin-top:18px}
+#status{white-space:pre-wrap;word-break:break-word;background:#0a0b0e;border:1px solid #23262e;border-radius:14px;padding:14px;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.65;min-height:52px}
+.ok{color:#57d98d}.bad{color:#ff7a7a}.warn{color:#f5c15c}
+#preview{width:84px;height:84px;object-fit:cover;border-radius:16px;border:1px solid #2a2e38;display:none;margin-top:10px}
+.note{font-size:13px;color:#a9a79e;line-height:1.6}
+</style></head><body><div class="wrap">
+<header><img src="/logo.png" alt="Quiverline"><b>QUIVERLINE</b><span style="margin-left:auto"><a href="/">← Home</a></span></header>
+<h1>Launch on <span class="grad">Pons</span></h1>
+<p class="sub">Pons v3 on Robinhood Chain (4663): whole supply into a locked Uniswap v4 pool, trading starts in the same block, no bonding curve. Quiverline builds and simulates the transaction — <b>you sign it in your own wallet</b>. We never hold your keys.</p>
+
+<div class="card">
+<button class="btn2" id="connect">Connect wallet (Robinhood Chain 4663)</button>
+<p class="hint" id="walletInfo">Not connected. On phone, open this page inside your wallet app browser if connect does nothing.</p>
+</div>
+
+<div class="card">
+<label>Token name *</label><input id="name" maxlength="32" placeholder="e.g. Quiverline">
+<div class="row"><div><label>Symbol *</label><input id="symbol" maxlength="10" placeholder="e.g. QUIVERLINE" style="text-transform:uppercase"></div>
+<div><label>Creator tax % (0–10)</label><input id="tax" type="number" min="0" max="10" step="0.1" value="2"></div></div>
+<label>Description</label><textarea id="desc" maxlength="500" placeholder="What is this token?"></textarea>
+<label>Logo image URL (https:// or ipfs://) *</label><input id="logo" placeholder="https://…/logo.png">
+<div class="hint">Or pick a file below — it gets embedded as a small data image (works, but costs more gas than a hosted URL).</div>
+<input id="file" type="file" accept="image/png,image/jpeg,image/webp" style="margin-top:10px"><img id="preview" alt="logo preview">
+<div class="row"><div><label>Dev buy (ETH, optional)</label><input id="devbuy" type="number" min="0" step="0.001" value="0"></div>
+<div><label>Buyback with creator fees</label><select id="buyback"><option value="0">Off</option><option value="1">On</option></select></div></div>
+<div class="row"><div><label>X / Twitter</label><input id="tw" placeholder="@handle"></div>
+<div><label>Website</label><input id="web" placeholder="https://…"></div></div>
+<div class="row"><div><label>Telegram</label><input id="tg" placeholder="@handle"></div>
+<div><label>Discord</label><input id="dc" placeholder="https://discord.gg/…"></div></div>
+<div class="stack">
+<button class="btn2" id="simulate">1 · Simulate launch</button>
+<button class="btn" id="launch" disabled>2 · Launch — sign in wallet</button>
+</div>
+<p class="note">Total sent = Pons launch fee (read live from factory) + dev buy, plus gas. Creator fees go to your connected wallet. First buys by others pay the 3-second anti-snipe tax; your dev buy inside this transaction is exempt.</p>
+</div>
+
+<div id="status">Ready.</div>
+<p class="note" style="margin-top:16px">Factory (official Pons docs): <span style="font-family:monospace">0x134216dE473810945cD63d6c874e7a5c42E64ced</span> · launchTokenInstant, config 0, pair ETH. Prefer Pons' sponsored Launch API (they pay gas, no dev buy, needs an API key from ponsfamily.com)? That path is separate — this page signs from your wallet.</p>
+</div>
+<script>
+var FACTORY="0x134216dE473810945cD63d6c874e7a5c42E64ced",CHAIN="0x1237",ZERO="0x0000000000000000000000000000000000000000";
+var SEL={launch:"0xf7c32e02",fee:"0xcf3cf573",econ:"0xf718b78c",can:"0x58373f04",config:"0x1cad862d"};
+var EVENT="0x842c5bda411a0e2bd89d5c6ff6127908991b5ace838b8ffea29341800846f331";
+var account=null,simOk=false,lastSalt=null;
+function $(id){return document.getElementById(id)}
+function log(m,cls){var s=$("status");s.innerHTML="";var d=document.createElement("div");if(cls)d.className=cls;d.textContent=m;s.appendChild(d)}
+function add(m,cls){var d=document.createElement("div");if(cls)d.className=cls;d.textContent=m;$("status").appendChild(d)}
+function pad(n){return n.toString(16).padStart(64,"0")}
+function word(v){return pad(BigInt(v))}
+function encStr(s){var b=new TextEncoder().encode(s);var hex="";b.forEach(function(x){hex+=x.toString(16).padStart(2,"0")});while(hex.length%64)hex+="00";return word(b.length)+hex}
+function isDyn(t){return t==="string"||(Array.isArray(t)&&t.some(isDyn))}
+function encVal(t,v){
+ if(t==="string")return encStr(v);
+ if(t==="address")return "000000000000000000000000"+v.slice(2).toLowerCase();
+ if(t==="bool")return word(v?1:0);
+ if(t==="bytes32")return v.slice(2).toLowerCase();
+ if(Array.isArray(t))return encTuple(t,v);
+ return word(v); /* uint* */
+}
+function encTuple(types,vals){
+ var head="",tail="",off=types.length*32;
+ types.forEach(function(t,i){if(isDyn(t)){head+=word(off);var e=encVal(t,vals[i]);tail+=e;off+=e.length/2}else head+=encVal(t,vals[i])});
+ return head+tail;
+}
+var SOCIALS=["string","string","string","string","string"];
+var PARAMS=["string","string","string","string",SOCIALS,"address","uint16","bool","bytes32","bytes32"];
+function buildCalldata(p,econ,salt,devBuyWei){
+ return SEL.launch+encTuple([PARAMS,"uint256","address","uint256","uint256"],[p,0,ZERO,devBuyWei,0]);
+}
+function rpc(method,params){return window.ethereum.request({method:method,params:params})}
+function call(data,value){return rpc("eth_call",[{from:account,to:FACTORY,data:data,value:value||"0x0"},"latest"])}
+function ethToWei(s){var p=String(s||"0").trim().split(".");var w=BigInt(p[0]||"0")*10n**18n;if(p[1])w+=BigInt((p[1]+"000000000000000000").slice(0,18));return w}
+function fmtEth(wei){var s=(Number(wei)/1e18).toFixed(6).replace(/0+$/,"").replace(/\.$/,"");return s+" ETH"}
+function form(){
+ var name=$("name").value.trim(),sym=$("symbol").value.trim().toUpperCase(),logo=$("logo").value.trim();
+ if(!name)throw new Error("Isi nama token dulu.");
+ if(!/^[A-Z0-9]{1,10}$/.test(sym))throw new Error("Symbol 1-10 huruf/angka.");
+ if(!logo)throw new Error("Isi logo URL atau pilih file gambar.");
+ var tax=Math.round(parseFloat($("tax").value||"0")*100);
+ if(!(tax>=0&&tax<=1000))throw new Error("Tax harus 0-10%.");
+ return {name:name,sym:sym,logo:logo,tax:tax,devBuy:ethToWei($("devbuy").value)};
+}
+async function prepare(){
+ if(!account)throw new Error("Connect wallet dulu.");
+ var f=form();
+ var fee=BigInt(await call(SEL.fee));
+ var can=await call(SEL.can+"000000000000000000000000"+account.slice(2));
+ if(BigInt(can)===0n)throw new Error("canLaunch = false untuk wallet ini (launching lagi paused / whitelist).");
+ var econ=await call(SEL.econ+word(0)+"000000000000000000000000"+ZERO.slice(2));
+ lastSalt="0x"+Array.from(crypto.getRandomValues(new Uint8Array(32))).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
+ var p=[f.name,f.sym,f.logo,$("desc").value.trim(),
+   [$("tw").value.trim(),$("tg").value.trim(),$("dc").value.trim(),$("web").value.trim(),""],
+   account,f.tax,$("buyback").value==="1",econ,lastSalt];
+ var data=buildCalldata(p,econ,lastSalt,f.devBuy);
+ return {f:f,fee:fee,data:data,value:fee+f.devBuy};
+}
+async function simulate(){
+ log("Simulating on Robinhood Chain…");
+ var pr=await prepare();
+ var out=await call(pr.data,"0x"+pr.value.toString(16));
+ var token="0x"+out.slice(26,66);
+ var gas=await rpc("eth_estimateGas",[{from:account,to:FACTORY,data:pr.data,value:"0x"+pr.value.toString(16)}]);
+ var bal=BigInt(await rpc("eth_getBalance",[account,"latest"]));
+ simOk=true;$("launch").disabled=false;
+ log("Simulation OK ✓","ok");
+ add("Token (predicted): "+token);
+ add("Launch fee: "+fmtEth(pr.fee)+" · Dev buy: "+fmtEth(pr.f.devBuy)+" · Total sent: "+fmtEth(pr.value));
+ add("Gas estimate: "+BigInt(gas).toString()+" units · Balance: "+fmtEth(bal));
+ if(bal<pr.value)add("⚠ Balance kurang dari total sent (belum termasuk gas).","warn");
+ add("Creator fee recipient: "+account);
+ add("Kalau sudah yakin, tap Launch dan sign di wallet.");
+ return pr;
+}
+$("connect").onclick=async function(){
+ try{
+  if(!window.ethereum){log("Wallet tidak terdeteksi. Buka halaman ini di browser dalam app wallet (MetaMask/Trust/OKX), atau tap link ini di HP: https://metamask.app.link/dapp/quiverline.xyz/launch.html","warn");return}
+  var accs=await rpc("eth_requestAccounts",[]);account=accs[0];
+  try{await rpc("wallet_switchEthereumChain",[{chainId:CHAIN}])}
+  catch(e){if(e.code===4902)await rpc("wallet_addEthereumChain",[{chainId:CHAIN,chainName:"Robinhood Chain",nativeCurrency:{name:"Ether",symbol:"ETH",decimals:18},rpcUrls:["https://rpc.mainnet.chain.robinhood.com"],blockExplorerUrls:["https://robinhoodchain.blockscout.com"]}]);
+   else throw e}
+  var bal=BigInt(await rpc("eth_getBalance",[account,"latest"]));
+  $("walletInfo").textContent="Connected: "+account+" · "+fmtEth(bal)+" · chain 4663";
+  $("connect").textContent="Wallet connected ✓";log("Wallet connected. Isi form lalu Simulate.","ok");
+ }catch(e){log("Connect gagal: "+(e.message||e),"bad")}
+};
+$("simulate").onclick=function(){simOk=false;$("launch").disabled=true;simulate().catch(function(e){log("Simulation gagal — tidak ada yang dikirim.\n"+(e.message||JSON.stringify(e)),"bad")})};
+$("launch").onclick=async function(){
+ try{
+  if(!simOk)throw new Error("Simulate dulu.");
+  log("Re-simulating with fresh terms…");
+  var pr=await simulate();
+  add("Menunggu sign di wallet… chain 4663 · to Pons factory · total "+fmtEth(pr.value));
+  var hash=await rpc("eth_sendTransaction",[{from:account,to:FACTORY,data:pr.data,value:"0x"+pr.value.toString(16)}]);
+  add("Tx sent: "+hash);
+  for(var i=0;i<60;i++){
+   await new Promise(function(r){setTimeout(r,2000)});
+   var rc=await rpc("eth_getTransactionReceipt",[hash]);
+   if(rc){
+    if(rc.status!=="0x1"){add("Tx reverted on chain. Token tidak jadi.","bad");return}
+    var token=null;(rc.logs||[]).forEach(function(l){if(l.topics&&l.topics[0]===EVENT)token="0x"+l.topics[1].slice(26)});
+    add("LAUNCHED ✓","ok");if(token)add("Token CA: "+token);
+    add("Explorer: https://robinhoodchain.blockscout.com/tx/"+hash);
+    if(token)add("Pons: https://ponsfamily.com/token/"+token);
+    return;
+   }
+  }
+  add("Tx belum terkonfirmasi setelah 2 menit — cek explorer.","warn");
+ }catch(e){log("Launch dibatalkan/gagal — cek wallet sebelum coba lagi.\n"+(e.message||JSON.stringify(e)),"bad")}
+};
+$("file").onchange=function(){
+ var file=this.files[0];if(!file)return;
+ var img=new Image();img.onload=function(){
+  var c=document.createElement("canvas");var s=Math.min(256,img.width);c.width=s;c.height=Math.round(s*img.height/img.width);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  var url=c.toDataURL("image/jpeg",0.85);$("logo").value=url;
+  $("preview").src=url;$("preview").style.display="block";
+  log("Gambar ter-embed ("+Math.round(url.length/1024)+" KB). Gas akan lebih besar dari logo URL.","warn");
+ };img.src=URL.createObjectURL(file);
+};
+["name","symbol","logo","tax","devbuy","desc"].forEach(function(id){$(id).addEventListener("input",function(){simOk=false;$("launch").disabled=true})});
+</script></body></html>
