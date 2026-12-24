@@ -227,6 +227,10 @@ input[type=text]:focus{border-color:var(--mint2)}
 .pg{position:sticky;top:104px}
 .pg pre{min-height:260px;max-height:420px;overflow:auto}
 .pg .cfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pg-ca{padding:12px 16px;border-bottom:1px solid var(--line)}
+.pg-ca label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.pg-ca input{font-size:13px;padding:11px 13px;min-height:44px}
+.pg-ca .note{margin-top:7px;font-size:11.5px}
 
 /* statement */
 .statement{background:var(--paper);color:#000;padding:110px 0}
@@ -1993,6 +1997,11 @@ header .brand-logo{filter:drop-shadow(0 4px 14px rgba(16,185,129,.4)) drop-shado
             <span class="tag live" id="pgTag">Live · read-only</span>
             <button class="btn solid small" id="pgRun" type="button">Run tool</button>
           </div>
+          <div class="pg-ca" id="pgCaWrap">
+            <label for="pgInput">Token contract (CA)</label>
+            <input type="text" id="pgInput" placeholder="0x… paste your token contract" autocomplete="off" spellcheck="false" aria-label="Token contract address for the tool" />
+            <div class="note">Leave empty to run the sample (most-traded Pons token).</div>
+          </div>
           <pre id="pgOut">// Pick a tool, then run it.
 // The playground calls the live Quiverline MCP endpoint,
 // the same server your agent would talk to.</pre>
@@ -3286,7 +3295,7 @@ var TOOLS=[
  {n:"launches_feed",d:"Newest Pons pools and launches on Robinhood Chain, newest first.",args:"{ limit: 5 }",a:function(){return {limit:5}}},
  {n:"creator_fees",d:"Creator tax, total volume, accrued fee estimate, fee recipient and payouts for a token.",args:"{ address: \"0x…\" }",a:function(t){return {address:t}},token:true},
  {n:"fee_calculator",d:"Exact Pons fee split for any volume and creator tax: 0.7% creator base plus all of the tax, 0.3% to Pons.",args:"{ volume_usd: 10000, creator_tax_bps: 200 }",a:function(){return {volume_usd:10000,creator_tax_bps:200}}},
- {n:"wallet_profile",d:"Read-only wallet profile via RPC: native balance, transaction count, contract or EOA.",args:"{ address: \"0x…\" }",a:function(t){var w=$("#pfWallet").value.trim();return {address:/^0x[0-9a-fA-F]{40}$/.test(w)?w.toLowerCase():t}},token:true},
+ {n:"wallet_profile",d:"Read-only wallet profile via RPC: native balance, transaction count, contract or EOA.",args:"{ address: \"0x…\" }",a:function(t){var v=$("#pgInput").value.trim();if(/^0x[0-9a-fA-F]{40}$/.test(v))return {address:v.toLowerCase()};var w=$("#pfWallet").value.trim();return {address:/^0x[0-9a-fA-F]{40}$/.test(w)?w.toLowerCase():t}},token:true},
  {n:"quote_simulate",d:"Estimate-only buy or sell quote from current pool price and liquidity. Not executable, and it says so.",args:"{ address, side: \"buy\", amount_usd: 100 }",a:function(t){return {address:t,side:"buy",amount_usd:100}},token:true},
  {n:"copycat_check",d:"Is this contract the canonical one for its symbol, or a same-symbol copycat?",args:"{ address: \"0x…\" }",a:function(t){return {address:t}},token:true},
  {n:"risk_check",d:"Deterministic check for a planned action. Unlimited approvals and key or seed sharing come back BLOCK.",args:"{ action, amount_usd, unlimited_approval }",a:function(t){return {action:"approve a spender with an unlimited allowance so future trades stay fast",contract:t||undefined,amount_usd:120,unlimited_approval:true}}},
@@ -3304,11 +3313,14 @@ function selectTool(i){
   tag.className="tag live";
   tag.textContent="Live · read-only";
   $("#pgCall").textContent="tools/call · "+curTool.n+"("+curTool.args+")";
-  $("#pgOut").innerHTML=esc("// "+curTool.n+" runs on the live endpoint.\n// "+(curTool.token?"It uses the contract in the Guard box below,\n// or the most-traded Pons token if that's empty.":curTool.n==="risk_check"?"The sample asks for an unlimited approval,\n// so you can watch it come back BLOCK.":"Press Run tool."));
+  $("#pgCaWrap").style.display=(curTool.token||curTool.n==="risk_check")?"":"none";
+  $("#pgOut").innerHTML=esc("// "+curTool.n+" runs on the live endpoint.\n// "+(curTool.token?"Paste your token contract (CA) above,\n// or leave it empty for the sample token.":curTool.n==="risk_check"?"The sample asks for an unlimited approval,\n// so you can watch it come back BLOCK.":"Press Run tool."));
 }
 $$("#toolList .toolrow").forEach(function(b){b.addEventListener("click",function(){selectTool(parseInt(b.getAttribute("data-tool"),10))})});
 function pgToken(){
-  var v=$("#guardInput").value.trim();
+  var v=$("#pgInput").value.trim();
+  if(v)return /^0x[0-9a-fA-F]{40}$/.test(v)?v.toLowerCase():"invalid";
+  v=$("#guardInput").value.trim();
   if(/^0x[0-9a-fA-F]{40}$/.test(v))return v.toLowerCase();
   return boardTokens.length?boardTokens[0].token:null;
 }
@@ -3316,7 +3328,8 @@ $("#pgRun").addEventListener("click",function(){
   var out=$("#pgOut"),t=curTool,btn=this;
   var fail=function(e){out.innerHTML=hlJSON({error:"endpoint_unavailable",tool:t.n,endpoint:MCP_URL,detail:String(e&&e.message||e),note:"The call didn't answer from this browser — some app webviews block outside requests. Quiverline won't fake the result; the Raw curl tab in the setup settles it."})};
   var token=pgToken();
-  if(t.token&&!token){fail(new Error("no token yet — paste a contract in Guard, or wait for the board"));return}
+  if(token==="invalid"){out.innerHTML=esc("// That CA doesn't look right.\n// Paste a full 0x… contract address (42 characters),\n// or clear the box to run the sample.");return}
+  if(t.token&&!token){fail(new Error("no token yet — paste your token contract (CA) above, or wait for the board"));return}
   out.innerHTML='<span class="c">// tools/call '+t.n+" → "+esc(MCP_URL)+" …</span>";
   btn.disabled=true;
   fetchJSON(MCP_URL,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json, text/event-stream"},
@@ -3330,6 +3343,7 @@ $("#pgRun").addEventListener("click",function(){
   }).catch(fail).then(function(){btn.disabled=false});
 });
 $("#pgCopy").addEventListener("click",function(){copyText($("#pgOut").textContent,this)});
+$("#pgInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("#pgRun").click()}});
 selectTool(0);
 
 /* ================= fee calculator ================= */
