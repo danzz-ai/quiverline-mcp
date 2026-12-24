@@ -108,6 +108,12 @@ h1 .u{color:var(--mint);border-bottom:3px solid;padding-bottom:.04em;display:inl
 .hero .lead b{color:#fff;font-weight:500}
 .hero-cta{margin-top:32px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 .hero-cta .btn{padding:16px 32px;font-size:16px}
+.hero-jump{margin-top:24px;text-align:center}
+.hero-jump>span{display:block;font-size:14px;color:var(--text2)}
+.hero-jump nav{margin-top:12px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.hero-jump a{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:999px;
+  padding:9px 22px;font-size:15px;font-weight:500;color:#fff;text-decoration:none;background:transparent;transition:.2s;min-height:40px}
+.hero-jump a:hover{border-color:var(--mint);color:var(--mint)}
 .hero .already{margin:36px 0 0;font-size:14px;color:var(--text2)}
 .mcp-box{max-width:600px;margin:16px auto 0;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 20px;min-height:54px;
   border:1px solid var(--line);background:var(--ink2);border-radius:6px;text-align:left}
@@ -564,7 +570,7 @@ footer{background:
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .hero h1{animation:rise .65s cubic-bezier(.2,.7,.2,1) backwards}
 .hero .lead{animation:rise .65s .08s cubic-bezier(.2,.7,.2,1) backwards}
-.hero-cta,.hero .already{animation:rise .65s .16s cubic-bezier(.2,.7,.2,1) backwards}
+.hero-cta,.hero-jump,.hero .already{animation:rise .65s .16s cubic-bezier(.2,.7,.2,1) backwards}
 .mcp-box,.add-to,.hero .ep-note{animation:rise .65s .24s cubic-bezier(.2,.7,.2,1) backwards}
 .hero-range{animation:rise .8s .34s cubic-bezier(.2,.7,.2,1) backwards}
 .hero-cta .btn.solid{background:linear-gradient(180deg,#c2f2d7,var(--mint2));border-color:transparent;color:#03130a;
@@ -882,8 +888,8 @@ footer .brand-logo{height:56px}
 .mmenu-brand img{height:44px}
 
 .hero .wrap{padding-top:54px}
-.hero-logo{position:relative;margin:0 auto 26px;width:fit-content;animation:rise .65s cubic-bezier(.2,.7,.2,1) backwards}
-.hero-logo img{position:relative;width:clamp(160px,18.4vw,214px);height:auto}
+.hero-logo{position:relative;margin:0 auto 20px;width:fit-content;animation:rise .65s cubic-bezier(.2,.7,.2,1) backwards}
+.hero-logo img{position:relative;width:clamp(120px,13.8vw,160px);height:auto}
 
 /* token band: target rings step back so the mark reads clean on top of them */
 .token-band .rings-bg{opacity:.36;filter:none;width:238px;height:238px}
@@ -907,8 +913,8 @@ footer .brand-logo{height:56px}
   header .brand{gap:8px;font-size:17px}
   header .brand-logo{height:36px}
   .hero .wrap{padding-top:36px}
-  .hero-logo{margin-bottom:22px}
-  .hero-logo img{width:min(163px,49.6vw)}
+  .hero-logo{margin-bottom:16px}
+  .hero-logo img{width:min(122px,37vw)}
   footer .brand-logo{height:48px}
 }
 
@@ -1715,7 +1721,8 @@ header .brand-logo{filter:drop-shadow(0 4px 14px rgba(16,185,129,.4)) drop-shado
     <div class="hero-logo"><img src="/logo.png" alt="Quiverline logo — a green Q with an arrow" width="887" height="685" fetchpriority="high" /></div>
     <h1>Let your agent draw.<br/>You <span class="u">release</span> the arrow.</h1>
     <p class="lead">An MCP server for Robinhood Chain and Pons. Your agent researches and risk-checks. <b>You sign.</b></p>
-    <div class="hero-cta"><a class="btn solid" href="#setup">Set up your agent</a> <a class="btn" href="#guard">Try Guard free</a> <a class="btn" href="/launch.html">Launch on Pons →</a></div>
+    <div class="hero-cta"><a class="btn solid" href="#setup">Set up your agent</a></div>
+    <div class="hero-jump"><span>Jump to:</span><nav aria-label="Jump to"><a href="#guard">Guard</a><a href="/launch.html">Launch</a><a href="#board">Board</a></nav></div>
     <p class="already">Already use Claude, Cursor or ChatGPT? This is the live URL you'll add.</p>
     <div class="mcp-box">
       <span class="lbl">MCP</span>
