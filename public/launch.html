@@ -13,24 +13,28 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://quiverline.xyz/logo.png">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#07080a;color:#f2f0ea;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-a{color:#f5c15c}.wrap{max-width:760px;margin:0 auto;padding:28px 18px 80px}
+*{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#f2f0ea;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:#7FE3B0}.wrap{max-width:760px;margin:0 auto;padding:28px 18px 80px}
 header{display:flex;align-items:center;gap:12px;margin-bottom:8px}header img{width:44px;height:44px;object-fit:contain}
 h1{font-size:34px;margin:18px 0 6px;letter-spacing:-.02em}.sub{color:#a9a79e;line-height:1.55;margin:0 0 22px}
-.grad{background:linear-gradient(90deg,#f5c15c,#f08a3c,#9b6cf0);-webkit-background-clip:text;background-clip:text;color:transparent}
-.card{background:#101216;border:1px solid #23262e;border-radius:18px;padding:20px;margin:16px 0}
+.grad{background:linear-gradient(90deg,#7FE3B0,#0a7a4b,#7FE3B0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:#111411;border:1px solid #262626;border-radius:18px;padding:20px;margin:16px 0}
 label{display:block;font-size:13px;color:#c9c6bb;margin:16px 0 6px}label:first-child{margin-top:0}
-input,textarea,select{width:100%;background:#0a0b0e;border:1px solid #2a2e38;border-radius:12px;color:#fff;padding:12px 14px;font-size:16px}
+input,textarea,select{width:100%;background:#0a0b0e;border:1px solid #3a423c;border-radius:12px;color:#fff;padding:12px 14px;font-size:16px}
 textarea{min-height:84px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:560px){.row{grid-template-columns:1fr}}
 .hint{font-size:12px;color:#8b897f;margin-top:5px;line-height:1.5}
 button{border:0;border-radius:999px;padding:14px 22px;font-size:16px;font-weight:700;cursor:pointer}
-.btn{background:linear-gradient(90deg,#f5c15c,#f08a3c,#9b6cf0);color:#14100a;width:100%}
-.btn2{background:#1b1e26;color:#f2f0ea;border:1px solid #333845;width:100%}
+.btn{background:linear-gradient(90deg,#7FE3B0,#0a7a4b,#7FE3B0);color:#14100a;width:100%}
+.btn2{background:#161a16;color:#f2f0ea;border:1px solid #333845;width:100%}
 button:disabled{opacity:.45;cursor:not-allowed}.stack{display:grid;gap:12px;margin-top:18px}
-#status{white-space:pre-wrap;word-break:break-word;background:#0a0b0e;border:1px solid #23262e;border-radius:14px;padding:14px;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.65;min-height:52px}
-.ok{color:#57d98d}.bad{color:#ff7a7a}.warn{color:#f5c15c}
-#preview{width:84px;height:84px;object-fit:cover;border-radius:16px;border:1px solid #2a2e38;display:none;margin-top:10px}
+#status{white-space:pre-wrap;word-break:break-word;background:#0a0b0e;border:1px solid #262626;border-radius:14px;padding:14px;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.65;min-height:52px}
+.ok{color:#57d98d}.bad{color:#ff7a7a}.warn{color:#7FE3B0}
+#preview{width:84px;height:84px;object-fit:cover;border-radius:16px;border:1px solid #3a423c;display:none;margin-top:10px}
 .note{font-size:13px;color:#a9a79e;line-height:1.6}
+#drop{border:1.5px dashed #3a423c;border-radius:16px;padding:22px 16px;text-align:center;cursor:pointer;background:#0a0b0e}
+#drop:hover,#drop.over{border-color:#7FE3B0}
+#drop .big{font-size:28px;line-height:1}#drop b{display:block;margin:8px 0 4px}
+#drop span{font-size:12px;color:#8b897f}
 </style></head><body><div class="wrap">
 <header><img src="/logo.png" alt="Quiverline"><b>QUIVERLINE</b><span style="margin-left:auto"><a href="/">← Home</a></span></header>
 <h1>Launch on <span class="grad">Pons</span></h1>
@@ -46,8 +50,13 @@ button:disabled{opacity:.45;cursor:not-allowed}.stack{display:grid;gap:12px;marg
 <div class="row"><div><label>Symbol *</label><input id="symbol" maxlength="10" placeholder="e.g. QUIVERLINE" style="text-transform:uppercase"></div>
 <div><label>Creator tax % (0–10)</label><input id="tax" type="number" min="0" max="10" step="0.1" value="2"></div></div>
 <label>Description</label><textarea id="desc" maxlength="500" placeholder="What is this token?"></textarea>
+<label>Token logo *</label>
+<div id="drop"><div class="big">⬆</div><b>Tap to upload image</b><span>PNG, JPG, WEBP or GIF · square works best · or drag &amp; drop here</span>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div>
+<img id="preview" alt="Logo preview">
+<div class="hint" id="uploadHint">Upload like on Pons: the image is hosted for you and its link is filled in below automatically.</div>
 <label>Logo image URL (https:// or ipfs://, max 512 characters) *</label><input id="logo" value="https://quiverline.xyz/logo.png" placeholder="https://…/logo.png">
-<div class="hint">Pons stores the logo as on-chain text, max 512 characters — so the logo must be a link (https/ipfs), not a file upload. The Quiverline logo is prefilled; change it if your token is different.</div>
+<div class="hint">Pons stores the logo as on-chain text, max 512 characters — so the logo must be a link (https/ipfs). Uploading above creates that link; or paste your own. The Quiverline logo is prefilled; change it if your token is different.</div>
 <div class="row"><div><label>Dev buy (ETH, optional)</label><input id="devbuy" type="number" min="0" step="0.001" value="0"></div>
 <div><label>Buyback with creator fees</label><select id="buyback"><option value="0">Off</option><option value="1">On</option></select></div></div>
 <div class="row"><div><label>X / Twitter</label><input id="tw" placeholder="@handle"></div>
@@ -189,5 +198,36 @@ $("launch").onclick=async function(){
   add("Tx not confirmed after 2 minutes — check the explorer.","warn");
  }catch(e){log("Launch cancelled/failed — check your wallet before trying again.\n"+(e.message||JSON.stringify(e)),"bad")}
 };
+function showPreview(src){var p=$("preview");if(src){p.src=src;p.style.display="block"}else p.style.display="none"}
+showPreview($("logo").value.trim());
+$("logo").addEventListener("input",function(){var v=$("logo").value.trim();showPreview(/^https:\/\//.test(v)?v:"")});
+async function uploadLogo(file){
+ if(!file)return;
+ if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type))throw new Error("Use a PNG, JPG, WEBP or GIF image.");
+ $("uploadHint").textContent="Uploading image…";
+ var bmp=await createImageBitmap(file);
+ var side=Math.min(bmp.width,bmp.height),out=Math.min(512,side);
+ var cv=document.createElement("canvas");cv.width=out;cv.height=out;
+ cv.getContext("2d").drawImage(bmp,(bmp.width-side)/2,(bmp.height-side)/2,side,side,0,0,out,out);
+ var blob=await new Promise(function(r){cv.toBlob(r,"image/png")});
+ if(blob.size>900000)blob=await new Promise(function(r){cv.toBlob(r,"image/jpeg",0.85)});
+ showPreview(URL.createObjectURL(blob));
+ var buf=new Uint8Array(await blob.arrayBuffer()),bin="";
+ for(var i=0;i<buf.length;i+=32768)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));
+ var r=await fetch("/api/upload",{method:"POST",headers:{"content-type":"application/json"},
+  body:JSON.stringify({type:blob.type,data:btoa(bin)})});
+ var j=await r.json().catch(function(){return{}});
+ if(!j.ok||!j.url)throw new Error(j.error||"Upload failed. Try again, or paste an image link below.");
+ $("logo").value=j.url;simOk=false;$("launch").disabled=true;showPreview(j.url);
+ $("uploadHint").textContent="Uploaded ✓ Logo link filled in below — Simulate when ready.";
+ log("Logo uploaded: "+j.url,"ok");
+}
+$("drop").onclick=function(){$("file").click()};
+$("file").onchange=function(){var f=this.files[0];this.value="";
+ uploadLogo(f).catch(function(e){$("uploadHint").textContent="⚠ "+(e.message||e);log("Logo upload failed.\n"+(e.message||e),"bad")})};
+["dragover","dragenter"].forEach(function(ev){$("drop").addEventListener(ev,function(e){e.preventDefault();$("drop").classList.add("over")})});
+["dragleave","drop"].forEach(function(ev){$("drop").addEventListener(ev,function(e){e.preventDefault();$("drop").classList.remove("over")})});
+$("drop").addEventListener("drop",function(e){var f=e.dataTransfer.files[0];
+ uploadLogo(f).catch(function(err){$("uploadHint").textContent="⚠ "+(err.message||err);log("Logo upload failed.\n"+(err.message||err),"bad")})});
 ["name","symbol","logo","tax","devbuy","desc"].forEach(function(id){$(id).addEventListener("input",function(){simOk=false;$("launch").disabled=true})});
 </script></body></html>
