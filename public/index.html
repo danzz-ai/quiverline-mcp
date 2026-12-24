@@ -4097,6 +4097,48 @@ if(!reduced && "IntersectionObserver" in window){
     io.observe(el);
   });
 }
+
+/* ================= clean URL: hash never sticks =================
+   Anchor clicks scroll to the section without leaving #guard / #board
+   in the address bar, so a refresh lands at the top instead of
+   jumping back to the last section. Registered last so the menu /
+   board-panel handlers above still run first. */
+function clearHash(){
+  if(window.location.hash){
+    history.replaceState(null,"",window.location.pathname+window.location.search);
+  }
+}
+$$('a[href^="#"]').forEach(function(a){
+  a.addEventListener("click",function(e){
+    var id=a.getAttribute("href").slice(1);
+    var target=id?document.getElementById(id):null;
+    if(!target)return;
+    e.preventDefault();
+    if(id==="top"){
+      /* Home / brand: truly back to the start, URL clean */
+      window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
+    }else{
+      target.scrollIntoView({behavior:reduced?"auto":"smooth"});
+    }
+    clearHash();
+  });
+});
+/* Deep link (/#guard): let the browser land on the section first,
+   then strip the hash so it does not stick on refresh. */
+if(window.location.hash){
+  var deepTarget=document.getElementById(window.location.hash.slice(1));
+  /* wait out the intro splash: it locks scroll, so the browser may
+     not have landed on the section yet */
+  var deepDelay=document.getElementById("intro")?1600:50;
+  window.addEventListener("load",function(){
+    setTimeout(function(){
+      if(deepTarget&&window.scrollY<10&&deepTarget.id!=="top"){
+        deepTarget.scrollIntoView({behavior:"auto"});
+      }
+      clearHash();
+    },deepDelay);
+  });
+}
 </script>
 </body>
 </html>
