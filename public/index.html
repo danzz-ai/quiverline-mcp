@@ -4098,10 +4098,10 @@ if(!reduced && "IntersectionObserver" in window){
   });
 }
 
-/* ================= clean URL: hash never sticks =================
-   Anchor clicks scroll to the section without leaving #guard / #board
-   in the address bar, so a refresh lands at the top instead of
-   jumping back to the last section. Registered last so the menu /
+/* ================= URL hash follows the section =================
+   Section clicks (Guard, Board, ...) keep their hash in the address
+   bar (#guard, #board). Only Home / brand clears it and returns to
+   the very start with a clean URL. Registered last so the menu /
    board-panel handlers above still run first. */
 function clearHash(){
   if(window.location.hash){
@@ -4117,14 +4117,17 @@ $$('a[href^="#"]').forEach(function(a){
     if(id==="top"){
       /* Home / brand: truly back to the start, URL clean */
       window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
+      clearHash();
     }else{
+      if(window.location.hash!=="#"+id){
+        history.pushState(null,"","#"+id);
+      }
       target.scrollIntoView({behavior:reduced?"auto":"smooth"});
     }
-    clearHash();
   });
 });
-/* Deep link (/#guard): let the browser land on the section first,
-   then strip the hash so it does not stick on refresh. */
+/* Deep link (/#guard): land on the section and keep the hash.
+   A #top deep link is just Home: clean URL at the start. */
 if(window.location.hash){
   var deepTarget=document.getElementById(window.location.hash.slice(1));
   /* wait out the intro splash: it locks scroll, so the browser may
@@ -4132,10 +4135,12 @@ if(window.location.hash){
   var deepDelay=document.getElementById("intro")?1600:50;
   window.addEventListener("load",function(){
     setTimeout(function(){
-      if(deepTarget&&window.scrollY<10&&deepTarget.id!=="top"){
+      if(deepTarget&&deepTarget.id==="top"){
+        window.scrollTo({top:0,behavior:"auto"});
+        clearHash();
+      }else if(deepTarget&&window.scrollY<10){
         deepTarget.scrollIntoView({behavior:"auto"});
       }
-      clearHash();
     },deepDelay);
   });
 }
