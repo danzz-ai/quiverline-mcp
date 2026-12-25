@@ -16,6 +16,7 @@ const SERVER = { name: "quiverline", version: "1.0.0" };
 // Canonical contracts for projects Quiverline tracks; same symbol at another
 // address is treated as a copycat by guard_check / copycat_check.
 const CANONICAL = {
+  QUIVERLINE: "0xd3703995c9a75efc4b08523690b6610b3e1de704",
   PONS: "0x39dbed3a2bd333467115de45665cc57f813c4571",
   VERKS: "0x3a39dd40b48371fdf2075dbd04036f8f0aa5b6ae",
   FOLD: "0x3357f6df0a38e5d8274110139ce9fec8f92b044a",

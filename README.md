@@ -131,7 +131,7 @@ No environment variables or secrets are required.
 | ✅ Live | This hosted read-only MCP server (12 tools), Guard, live board, safety tools, fee calculator |
 | 🧪 Preview | Policy builder and agent templates on the website (local only — enforcement is not live yet) |
 | 🗺️ Planned | Agent-wallet enforcement, autopilot, privacy relay, Safe execution, inheritance switch, tag-to-buy |
-| 🪙 $QUIVERLINE | CA: none yet — anything claiming to be $QUIVERLINE today is not official |
+| 🪙 $QUIVERLINE | Live on Pons — CA: `0xd3703995c9a75efc4b08523690b6610b3e1de704` — any other $QUIVERLINE contract is fake |
 
 ## Security
 
@@ -147,7 +147,7 @@ Issues and pull requests are welcome. One hard rule: keep the read-only boundary
 - GitHub: [@quiverline](https://github.com/quiverline)
 - X: [@usequiverline](https://x.com/usequiverline)
 - MCP endpoint: `https://quiverline.xyz/mcp`
-- $QUIVERLINE: CA: none yet — verify by contract, never by symbol
+- $QUIVERLINE: CA `0xd3703995c9a75efc4b08523690b6610b3e1de704` — verify by contract, never by symbol
 
 ## License
 
