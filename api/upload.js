@@ -1,8 +1,8 @@
-// Quiverline logo upload for the Pons launch page.
-// Pons stores the logo as an on-chain string (max 512 bytes) and does not
-// host images for integrators, so the launch page uploads here and we
-// forward the image to a public image host, returning a short https URL
-// that fits on chain. Images only, size-capped, rate-limited.
+// Quiverline logo upload for the Clanker launch-prep page.
+// The launch page helps you prepare a token before you launch it on
+// Clanker itself; this endpoint hosts the logo image and returns a
+// short https URL you can paste into Clanker's launch form.
+// Images only, size-capped, rate-limited. No keys, no signing.
 const rate = new Map();
 const MAX_BYTES = 2 * 1024 * 1024;
 const TYPES = {

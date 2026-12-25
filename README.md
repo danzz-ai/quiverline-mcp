@@ -4,12 +4,12 @@
 
 ### Aim before you sign.
 
-**Hosted read-only MCP server for Robinhood Chain + Pons.**
+**Hosted read-only MCP server for Base + Clanker.**
 
 [![Website](https://img.shields.io/badge/website-quiverline.xyz-111827?style=flat-square)](https://quiverline.xyz)
 [![MCP](https://img.shields.io/badge/MCP-Streamable_HTTP-a78bfa?style=flat-square)](https://quiverline.xyz/mcp)
 ![Tools](https://img.shields.io/badge/tools-12_read--only-5eeabe?style=flat-square)
-![Chain](https://img.shields.io/badge/Robinhood_Chain-4663-00c805?style=flat-square)
+![Chain](https://img.shields.io/badge/Base-8453-0052ff?style=flat-square)
 ![Keys](https://img.shields.io/badge/keys-never_held-f5c542?style=flat-square)
 
 **[Website](https://quiverline.xyz)** · **[GitHub](https://github.com/quiverline)** · **[Website repo](https://github.com/quiverline/quiverline-site)**
@@ -18,7 +18,7 @@
 
 ---
 
-This repo is the **Quiverline MCP server**: a stateless, read-only [Model Context Protocol](https://modelcontextprotocol.io) endpoint that gives any AI agent live Pons market data, token risk checks, exact creator-fee math, and plain-words transaction verdicts on **Robinhood Chain (4663)**.
+This repo is the **Quiverline MCP server**: a stateless, read-only [Model Context Protocol](https://modelcontextprotocol.io) endpoint that gives any AI agent live Clanker market data, token risk checks, exact creator-fee math, and plain-words transaction verdicts on **Base (8453)**.
 
 It holds **no keys**, signs nothing, and sends nothing. Your agent prepares and explains — you set the limits, you sign.
 
@@ -31,10 +31,10 @@ No account. No API key. Nothing to install.
 ## Highlights
 
 - **Guard before you buy** — transparent 0–100 risk score with per-factor reasons: canonical match, liquidity, holders, tax, copycat detection.
-- **Live Pons board** — most-traded pools and fresh launches from public indexers, chain-verified against the Robinhood RPC.
+- **Live Clanker board** — most-traded Clanker tokens and fresh launches, chain-verified against the Base RPC.
 - **Plain-words verdicts** — `risk_check` answers **PASS / WARN / BLOCK** for approvals and transaction intents, e.g. an unlimited allowance is blocked with the reason spelled out.
-- **Exact fee math** — creator take is 0.7% of volume plus 100% of creator tax. A 2% tax means 2.7% of volume, never dressed up as 3%.
-- **Sourced answers** — every result names its source (Robinhood RPC, GeckoTerminal, DexScreener, Pons API) and timestamp. Estimates are labelled estimates.
+- **Exact fee math** — Clanker v5: the creator sets a 1–10% tax, Clanker takes max(10% of the tax, 0.5% of the trade) capped at 1%, the rest goes to the creator. $10,000 at a 2% tax = $150 creator / $50 Clanker.
+- **Sourced answers** — every result names its source (Base RPC, Clanker API, GeckoTerminal, DexScreener) and timestamp. Estimates are labelled estimates.
 
 ## Quick start
 
@@ -66,7 +66,7 @@ curl -s https://quiverline.xyz/mcp \
 
 Then just ask your agent:
 
-> *Is this Pons contract safe?* · *What is most-traded on Pons right now?* · *How much has this creator earned in fees?* · *Is this approval dangerous?*
+> *Is this Clanker contract safe?* · *What is most-traded on Clanker right now?* · *How much has this creator earned in fees?* · *Is this approval dangerous?*
 
 ## Tools
 
@@ -76,9 +76,9 @@ Twelve read-only tools, grouped by job:
 
 | Tool | What it does |
 | --- | --- |
-| `most_traded` | Live ranking of Pons pools by 24h volume |
-| `launches_feed` | Fresh Pons launches, newest first |
-| `token_search` | Find Pons tokens by name or symbol |
+| `most_traded` | Live ranking of Clanker tokens by 24h volume |
+| `launches_feed` | Fresh Clanker launches, newest first |
+| `token_search` | Find Base / Clanker tokens by name or symbol |
 | `token_intel` | Price, liquidity, volume, holders, tax, and pool data |
 
 **Safety**
@@ -94,23 +94,23 @@ Twelve read-only tools, grouped by job:
 
 | Tool | What it does |
 | --- | --- |
-| `creator_fees` | Creator tax, total volume, accrued fees, payout state, fee recipient |
-| `fee_calculator` | Exact Pons fee math for any volume and creator tax |
-| `wallet_profile` | Read-only balances and activity on chain 4663 |
-| `chain_status` | Robinhood Chain block, gas, and RPC health |
+| `creator_fees` | Clanker buy/sell tax, fee recipients, v5 fee estimate on 24h volume |
+| `fee_calculator` | Exact Clanker v5 fee math for any volume and creator tax (1–10%) |
+| `wallet_profile` | Read-only balances and activity on Base (8453) |
+| `chain_status` | Base block, gas, and RPC health |
 
 ## How it works
 
 - **Transport** — MCP Streamable HTTP (JSON-RPC 2.0), stateless, CORS-open, no auth (read-only).
 - **Runtime** — a single Vercel function at `/mcp`; the website at [quiverline.xyz](https://quiverline.xyz) is served from the same deployment.
-- **Data** — Robinhood Chain RPC, GeckoTerminal, DexScreener, and the Pons API called server-side. Rankings come from public indexers because RPC does not provide aggregate volume.
+- **Data** — Base RPC, the Clanker API, GeckoTerminal, and DexScreener called server-side. Rankings come from the Clanker API / public indexers because RPC does not provide aggregate volume.
 - **Guardrails** — rate-limited (120 req/min/IP), 30-second cache, address validation, upstream timeouts. The server never accepts private keys or seed phrases.
 
 ## Networks
 
 | Network | Chain ID | Gas | Focus |
 | --- | --- | --- | --- |
-| Robinhood Chain | 4663 | ETH | Pons launches, Guard, live board, creator fees |
+| Base | 8453 | ETH | Clanker launches, Guard, live board, creator fees |
 
 One chain, done properly.
 
@@ -131,7 +131,7 @@ No environment variables or secrets are required.
 | ✅ Live | This hosted read-only MCP server (12 tools), Guard, live board, safety tools, fee calculator |
 | 🧪 Preview | Policy builder and agent templates on the website (local only — enforcement is not live yet) |
 | 🗺️ Planned | Agent-wallet enforcement, autopilot, privacy relay, Safe execution, inheritance switch, tag-to-buy |
-| 🪙 $QUIVERLINE | Live on Pons — CA: `0xd3703995c9a75efc4b08523690b6610b3e1de704` — any other $QUIVERLINE contract is fake |
+| 🪙 $QUIVERLINE | Moving to Base + Clanker — **no official $QUIVERLINE contract on Base yet**. When one exists it will be announced on quiverline.xyz first; until then any $QUIVERLINE claiming to be official is unverified. Verify by contract, never by symbol |
 
 ## Security
 
@@ -147,7 +147,7 @@ Issues and pull requests are welcome. One hard rule: keep the read-only boundary
 - GitHub: [@quiverline](https://github.com/quiverline)
 - X: [@usequiverline](https://x.com/usequiverline)
 - MCP endpoint: `https://quiverline.xyz/mcp`
-- $QUIVERLINE: CA `0xd3703995c9a75efc4b08523690b6610b3e1de704` — verify by contract, never by symbol
+- $QUIVERLINE: no official Base contract yet — verify by contract, never by symbol
 
 ## License
 

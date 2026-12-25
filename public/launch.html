@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Launch on Pons — Quiverline</title>
-<meta name="description" content="Launch a v3 token on Pons (Robinhood Chain 4663) from Quiverline. Simulate first, sign in your own wallet.">
+<title>Launch on Clanker — Quiverline</title>
+<meta name="description" content="Prepare a Clanker v5 token launch on Base (8453) with Quiverline, then launch it on Clanker itself and sign in your own wallet.">
 <link rel="icon" href="/logo.png">
 <link rel="canonical" href="https://quiverline.xyz/launch.html">
 <meta name="robots" content="index, follow">
-<meta property="og:title" content="Launch on Pons — Quiverline">
-<meta property="og:description" content="Launch a v3 token on Pons (Robinhood Chain 4663) from Quiverline. Simulate first, sign in your own wallet.">
+<meta property="og:title" content="Launch on Clanker — Quiverline">
+<meta property="og:description" content="Prepare a Clanker v5 token launch on Base (8453) with Quiverline, then launch it on Clanker itself and sign in your own wallet.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://quiverline.xyz/launch.html">
 <meta property="og:image" content="https://quiverline.xyz/logo.png">
@@ -24,7 +24,7 @@ input,textarea,select{width:100%;background:#0a0b0e;border:1px solid #3a423c;bor
 textarea{min-height:84px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:560px){.row{grid-template-columns:1fr}}
 .hint{font-size:12px;color:#8b897f;margin-top:5px;line-height:1.5}
 button{border:0;border-radius:999px;padding:14px 22px;font-size:16px;font-weight:700;cursor:pointer}
-.btn{background:linear-gradient(90deg,#7FE3B0,#0a7a4b,#7FE3B0);color:#14100a;width:100%}
+.btn{background:linear-gradient(90deg,#7FE3B0,#0a7a4b,#7FE3B0);color:#14100a;width:100%;display:block;text-align:center;text-decoration:none}
 .btn2{background:#161a16;color:#f2f0ea;border:1px solid #333845;width:100%}
 button:disabled{opacity:.45;cursor:not-allowed}.stack{display:grid;gap:12px;margin-top:18px}
 #status{white-space:pre-wrap;word-break:break-word;background:#0a0b0e;border:1px solid #262626;border-radius:14px;padding:14px;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.65;min-height:52px}
@@ -35,168 +35,86 @@ button:disabled{opacity:.45;cursor:not-allowed}.stack{display:grid;gap:12px;marg
 #drop:hover,#drop.over{border-color:#7FE3B0}
 #drop .big{font-size:28px;line-height:1}#drop b{display:block;margin:8px 0 4px}
 #drop span{font-size:12px;color:#8b897f}
+ol.steps{margin:0;padding-left:22px;line-height:1.7;color:#d8d5cb}
+ol.steps b{color:#fff}
 </style></head><body><div class="wrap">
 <header><img src="/logo.png" alt="Quiverline"><b>QUIVERLINE</b><span style="margin-left:auto"><a href="/">← Home</a></span></header>
-<h1>Launch on <span class="grad">Pons</span></h1>
-<p class="sub">Pons v3 on Robinhood Chain (4663): whole supply into a locked Uniswap v4 pool, trading starts in the same block, no bonding curve. Quiverline builds and simulates the transaction — <b>you sign it in your own wallet</b>. We never hold your keys.</p>
+<h1>Launch on <span class="grad">Clanker</span></h1>
+<p class="sub">Quiverline runs on <b>Base (8453)</b> with <b>Clanker</b>. This page helps you prepare everything first — name, symbol, tax, logo link, socials — then you launch on <b>Clanker itself</b> and <b>sign in your own wallet</b>. Quiverline never holds your keys, and this page does not send any transaction.</p>
 
 <div class="card">
-<button class="btn2" id="connect">Connect wallet (Robinhood Chain 4663)</button>
-<p class="hint" id="walletInfo">Not connected. On phone, open this page inside your wallet app browser if connect does nothing.</p>
+<ol class="steps">
+<li><b>Prepare below.</b> Pick a name and symbol nobody can confuse with an existing project, and set your creator tax.</li>
+<li><b>Upload the logo</b> here to get a hosted image link, or paste your own https/ipfs link.</li>
+<li><b>Copy your launch details</b>, open Clanker's official deploy page, and paste them in.</li>
+<li><b>Check before you sign:</b> chain Base (8453), the tax you chose, and the fee recipient wallet. Then sign in your wallet.</li>
+<li><b>After launch,</b> run the new contract through <a href="/#guard">Guard</a> and share the contract address — never just the symbol. Copycats reuse symbols on purpose.</li>
+</ol>
+<p class="note" style="margin-top:14px">Clanker v5 fees: you set a buy/sell tax of 1–10%. Clanker takes max(10% of the tax, 0.5% of the trade), capped at 1% of the trade; the rest goes to you as creator. Example: $10,000 of volume at a 2% tax = $150 creator / $50 Clanker. Gas is ETH on Base and it's yours.</p>
 </div>
 
 <div class="card">
-<label>Token name *</label><input id="name" maxlength="32" placeholder="e.g. Quiverline">
-<div class="row"><div><label>Symbol *</label><input id="symbol" maxlength="10" placeholder="e.g. QUIVERLINE" style="text-transform:uppercase"></div>
-<div><label>Creator tax % (0–10)</label><input id="tax" type="number" min="0" max="10" step="0.1" value="2"></div></div>
-<label>Description</label><textarea id="desc" maxlength="500" placeholder="What is this token?"></textarea>
-<label>Token logo *</label>
+<label>Token name *</label><input id="name" maxlength="64" placeholder="e.g. Quiverline">
+<div class="row"><div><label>Symbol *</label><input id="symbol" maxlength="16" placeholder="e.g. QUIVERLINE" style="text-transform:uppercase"></div>
+<div><label>Creator tax % (Clanker v5, 1–10)</label><input id="tax" type="number" min="1" max="10" step="0.1" value="2"></div></div>
+<div class="hint" id="feeHint"></div>
+<label>Description</label><textarea id="desc" maxlength="1000" placeholder="What is this token?"></textarea>
+<label>Token logo</label>
 <div id="drop"><div class="big">⬆</div><b>Tap to upload image</b><span>PNG, JPG, WEBP or GIF · square works best · or drag &amp; drop here</span>
 <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div>
 <img id="preview" alt="Logo preview">
-<div class="hint" id="uploadHint">Upload like on Pons: the image is hosted for you and its link is filled in below automatically.</div>
-<label>Logo image URL (https:// or ipfs://, max 512 characters) *</label><input id="logo" value="https://quiverline.xyz/logo.png" placeholder="https://…/logo.png">
-<div class="hint">Pons stores the logo as on-chain text, max 512 characters — so the logo must be a link (https/ipfs). Uploading above creates that link; or paste your own. The Quiverline logo is prefilled; change it if your token is different.</div>
-<div class="row"><div><label>Dev buy (ETH, optional)</label><input id="devbuy" type="number" min="0" step="0.001" value="0"></div>
-<div><label>Buyback with creator fees</label><select id="buyback"><option value="0">Off</option><option value="1">On</option></select></div></div>
+<div class="hint" id="uploadHint">Upload here and the hosted image link is filled in below automatically, ready to paste into Clanker.</div>
+<label>Logo image URL (https:// or ipfs://)</label><input id="logo" value="https://quiverline.xyz/logo.png" placeholder="https://…/logo.png">
+<div class="hint">The Quiverline logo is prefilled as an example; change it if your token is different.</div>
 <div class="row"><div><label>X / Twitter</label><input id="tw" placeholder="@handle"></div>
 <div><label>Website</label><input id="web" placeholder="https://…"></div></div>
 <div class="row"><div><label>Telegram</label><input id="tg" placeholder="@handle"></div>
 <div><label>Discord</label><input id="dc" placeholder="https://discord.gg/…"></div></div>
 <div class="stack">
-<button class="btn2" id="simulate">1 · Simulate launch</button>
-<button class="btn" id="launch" disabled>2 · Launch — sign in wallet</button>
+<button class="btn2" id="copyDetails" type="button">1 · Copy launch details</button>
+<a class="btn" href="https://www.clanker.world/deploy" target="_blank" rel="noopener">2 · Open Clanker deploy ↗</a>
 </div>
-<p class="note">Total sent = Pons launch fee (read live from factory) + dev buy, plus gas. Creator fees go to your connected wallet. First buys by others pay the 3-second anti-snipe tax; your dev buy inside this transaction is exempt.</p>
+<p class="note">The deploy link goes to Clanker's official site (clanker.world). Always check the domain before connecting a wallet — launch pages are a favourite phishing target. Quiverline is an independent project, not affiliated with Base or Clanker.</p>
 </div>
 
-<div id="status">Ready.</div>
-<p class="note" style="margin-top:16px">Factory (official Pons docs): <span style="font-family:monospace">0x134216dE473810945cD63d6c874e7a5c42E64ced</span> · launchTokenInstant, config 0, pair ETH. Prefer Pons' sponsored Launch API (they pay gas, no dev buy, needs an API key from ponsfamily.com)? That path is separate — this page signs from your wallet.</p>
+<div id="status">Ready. Nothing on this page can sign or send a transaction.</div>
+<p class="note" style="margin-top:16px">No official $QUIVERLINE contract exists on Base yet. If you launch a token with that symbol, it is not the official one — the official contract, when it exists, will be announced on <a href="/">quiverline.xyz</a> first. Verify by contract, never by symbol.</p>
 </div>
 <script>
-var FACTORY="0x134216dE473810945cD63d6c874e7a5c42E64ced",CHAIN="0x1237",ZERO="0x0000000000000000000000000000000000000000";
-var SEL={launch:"0xf7c32e02",fee:"0xcf3cf573",econ:"0xf718b78c",can:"0x58373f04",config:"0x1cad862d"};
-var EVENT="0x842c5bda411a0e2bd89d5c6ff6127908991b5ace838b8ffea29341800846f331";
-var account=null,simOk=false,lastSalt=null;
 function $(id){return document.getElementById(id)}
 function log(m,cls){var s=$("status");s.innerHTML="";var d=document.createElement("div");if(cls)d.className=cls;d.textContent=m;s.appendChild(d)}
-function add(m,cls){var d=document.createElement("div");if(cls)d.className=cls;d.textContent=m;$("status").appendChild(d)}
-function pad(n){return n.toString(16).padStart(64,"0")}
-function word(v){return pad(BigInt(v))}
-function encStr(s){var b=new TextEncoder().encode(s);var hex="";b.forEach(function(x){hex+=x.toString(16).padStart(2,"0")});while(hex.length%64)hex+="00";return word(b.length)+hex}
-function isDyn(t){return t==="string"||(Array.isArray(t)&&t.some(isDyn))}
-function encVal(t,v){
- if(t==="string")return encStr(v);
- if(t==="address")return "000000000000000000000000"+v.slice(2).toLowerCase();
- if(t==="bool")return word(v?1:0);
- if(t==="bytes32")return v.slice(2).toLowerCase();
- if(Array.isArray(t))return encTuple(t,v);
- return word(v); /* uint* */
+function feeHint(){
+ var tax=parseFloat($("tax").value);
+ if(!(tax>=1&&tax<=10)){$("feeHint").textContent="Clanker v5 creator tax must be between 1% and 10%.";return}
+ var clanker=Math.min(1,Math.max(0.1*tax,0.5)),creator=tax-clanker;
+ $("feeHint").textContent="At a "+tax+"% tax, $10,000 of volume pays $"+Math.round(100*creator)+" to you and $"+Math.round(100*clanker)+" to Clanker.";
 }
-function encTuple(types,vals){
- var head="",tail="",off=types.length*32;
- types.forEach(function(t,i){if(isDyn(t)){head+=word(off);var e=encVal(t,vals[i]);tail+=e;off+=e.length/2}else head+=encVal(t,vals[i])});
- return head+tail;
-}
-var SOCIALS=["string","string","string","string","string"];
-var PARAMS=["string","string","string","string",SOCIALS,"address","uint16","bool","bytes32","bytes32"];
-function buildCalldata(p,econ,salt,devBuyWei){
- return SEL.launch+encTuple([PARAMS,"uint256","address","uint256","uint256"],[p,0,ZERO,devBuyWei,0]);
-}
-function rpc(method,params){return window.ethereum.request({method:method,params:params})}
-function call(data,value){return rpc("eth_call",[{from:account,to:FACTORY,data:data,value:value||"0x0"},"latest"])}
-function ethToWei(s){var p=String(s||"0").trim().split(".");var w=BigInt(p[0]||"0")*10n**18n;if(p[1])w+=BigInt((p[1]+"000000000000000000").slice(0,18));return w}
-function fmtEth(wei){var s=(Number(wei)/1e18).toFixed(6).replace(/0+$/,"").replace(/\.$/,"");return s+" ETH"}
-function form(){
+$("tax").addEventListener("input",feeHint);feeHint();
+function details(){
  var name=$("name").value.trim(),sym=$("symbol").value.trim().toUpperCase(),logo=$("logo").value.trim();
  if(!name)throw new Error("Enter a token name first.");
- if(!/^[A-Z0-9]{1,10}$/.test(sym))throw new Error("Symbol must be 1-10 letters/numbers.");
- if(!logo)throw new Error("Enter a logo URL first.");
- var bl=function(x){return new TextEncoder().encode(x).length};
- if(bl(logo)>512)throw new Error("Logo is too long: "+bl(logo)+" characters, max 512. Use an image link (https/ipfs), not a file/data image — that is what makes the simulation revert.");
- if(bl(name)>64)throw new Error("Name is too long: max 64 characters.");
- if(bl(sym)>16)throw new Error("Symbol is too long: max 16 characters.");
- if(bl($("desc").value.trim())>2048)throw new Error("Description is too long: max 2048 characters.");
- ["tw","tg","dc","web"].forEach(function(id){if(bl($(id).value.trim())>256)throw new Error("Social link is too long: max 256 characters.");});
- var tax=Math.round(parseFloat($("tax").value||"0")*100);
- if(!(tax>=0&&tax<=1000))throw new Error("Tax must be 0-10%.");
- return {name:name,sym:sym,logo:logo,tax:tax,devBuy:ethToWei($("devbuy").value)};
+ if(!/^[A-Z0-9]{1,16}$/.test(sym))throw new Error("Symbol must be 1-16 letters/numbers.");
+ var tax=parseFloat($("tax").value);
+ if(!(tax>=1&&tax<=10))throw new Error("Creator tax must be 1-10% on Clanker v5.");
+ if(logo&&!/^(https:\/\/|ipfs:\/\/)/.test(logo))throw new Error("Logo must be an https:// or ipfs:// link.");
+ var lines=["Launch on Clanker (Base, chain 8453)","",
+  "Name: "+name,"Symbol: "+sym,"Creator tax: "+tax+"%"];
+ if($("desc").value.trim())lines.push("Description: "+$("desc").value.trim());
+ if(logo)lines.push("Logo: "+logo);
+ [["X / Twitter","tw"],["Website","web"],["Telegram","tg"],["Discord","dc"]].forEach(function(f){
+  var v=$(f[1]).value.trim();if(v)lines.push(f[0]+": "+v);
+ });
+ lines.push("","Before signing on Clanker: chain Base (8453), tax "+tax+"%, fee recipient = your wallet.");
+ return lines.join("\n");
 }
-async function prepare(){
- if(!account)throw new Error("Connect your wallet first.");
- var f=form();
- var fee=BigInt(await call(SEL.fee));
- var can=await call(SEL.can+"000000000000000000000000"+account.slice(2));
- if(BigInt(can)===0n)throw new Error("canLaunch = false for this wallet (launching is paused / whitelist).");
- var econ=await call(SEL.econ+word(0)+"000000000000000000000000"+ZERO.slice(2));
- lastSalt="0x"+Array.from(crypto.getRandomValues(new Uint8Array(32))).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
- var p=[f.name,f.sym,f.logo,$("desc").value.trim(),
-   [$("tw").value.trim(),$("tg").value.trim(),$("dc").value.trim(),$("web").value.trim(),""],
-   account,f.tax,$("buyback").value==="1",econ,lastSalt];
- var data=buildCalldata(p,econ,lastSalt,f.devBuy);
- return {f:f,fee:fee,data:data,value:fee+f.devBuy};
-}
-async function simulate(){
- log("Simulating on Robinhood Chain…");
- var pr=await prepare();
- var out=null;
+$("copyDetails").onclick=function(){
  try{
-  var r=await fetch("/api/simulate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({from:account,data:pr.data,value:"0x"+pr.value.toString(16)})});
-  var j=await r.json();
-  if(j.ok)out=j.result;
-  else throw new Error("The factory rejected this launch"+(j.data&&j.data!=="0x"?" (revert data: "+j.data+")":"")+". Check: logo link max 512 characters, tax 0-10%, enough balance for fee + dev buy + gas.");
- }catch(e){
-  if(/factory rejected/.test(e.message))throw e;
-  out=await call(pr.data,"0x"+pr.value.toString(16));
- }
- var token="0x"+out.slice(26,66);
- var gas=null;try{gas=await rpc("eth_estimateGas",[{from:account,to:FACTORY,data:pr.data,value:"0x"+pr.value.toString(16)}])}catch(e){}
- var bal=BigInt(await rpc("eth_getBalance",[account,"latest"]));
- simOk=true;$("launch").disabled=false;
- log("Simulation OK ✓","ok");
- add("Token (predicted): "+token);
- add("Launch fee: "+fmtEth(pr.fee)+" · Dev buy: "+fmtEth(pr.f.devBuy)+" · Total sent: "+fmtEth(pr.value));
- add("Gas estimate: "+(gas?BigInt(gas).toString()+" units":"—")+" · Balance: "+fmtEth(bal));
- if(bal<pr.value)add("⚠ Balance is below the total sent (gas not included yet).","warn");
- add("Creator fee recipient: "+account);
- add("If you are sure, tap Launch and sign in your wallet.");
- return pr;
-}
-$("connect").onclick=async function(){
- try{
-  if(!window.ethereum){log("No wallet detected. Open this page in your wallet app browser (MetaMask/Trust/OKX), or tap this link on your phone: https://metamask.app.link/dapp/quiverline.xyz/launch.html","warn");return}
-  var accs=await rpc("eth_requestAccounts",[]);account=accs[0];
-  try{await rpc("wallet_switchEthereumChain",[{chainId:CHAIN}])}
-  catch(e){if(e.code===4902)await rpc("wallet_addEthereumChain",[{chainId:CHAIN,chainName:"Robinhood Chain",nativeCurrency:{name:"Ether",symbol:"ETH",decimals:18},rpcUrls:["https://rpc.mainnet.chain.robinhood.com"],blockExplorerUrls:["https://robinhoodchain.blockscout.com"]}]);
-   else throw e}
-  var bal=BigInt(await rpc("eth_getBalance",[account,"latest"]));
-  $("walletInfo").textContent="Connected: "+account+" · "+fmtEth(bal)+" · chain 4663";
-  $("connect").textContent="Wallet connected ✓";log("Wallet connected. Fill in the form, then Simulate.","ok");
- }catch(e){log("Connect failed: "+(e.message||e),"bad")}
-};
-$("simulate").onclick=function(){simOk=false;$("launch").disabled=true;simulate().catch(function(e){log("Simulation failed — nothing was sent.\n"+(e.message||JSON.stringify(e)),"bad")})};
-$("launch").onclick=async function(){
- try{
-  if(!simOk)throw new Error("Simulate first.");
-  log("Re-simulating with fresh terms…");
-  var pr=await simulate();
-  add("Waiting for you to sign in your wallet… chain 4663 · to Pons factory · total "+fmtEth(pr.value));
-  var hash=await rpc("eth_sendTransaction",[{from:account,to:FACTORY,data:pr.data,value:"0x"+pr.value.toString(16)}]);
-  add("Tx sent: "+hash);
-  for(var i=0;i<60;i++){
-   await new Promise(function(r){setTimeout(r,2000)});
-   var rc=await rpc("eth_getTransactionReceipt",[hash]);
-   if(rc){
-    if(rc.status!=="0x1"){add("Tx reverted on chain. The token was not created.","bad");return}
-    var token=null;(rc.logs||[]).forEach(function(l){if(l.topics&&l.topics[0]===EVENT)token="0x"+l.topics[1].slice(26)});
-    add("LAUNCHED ✓","ok");if(token)add("Token CA: "+token);
-    add("Explorer: https://robinhoodchain.blockscout.com/tx/"+hash);
-    if(token)add("Pons: https://ponsfamily.com/token/"+token);
-    return;
-   }
-  }
-  add("Tx not confirmed after 2 minutes — check the explorer.","warn");
- }catch(e){log("Launch cancelled/failed — check your wallet before trying again.\n"+(e.message||JSON.stringify(e)),"bad")}
+  var text=details();
+  function done(){log("Launch details copied ✓\n\n"+text+"\n\nNow open Clanker deploy and paste them in.","ok")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(text).then(done,function(){log(text,"warn")});
+  }else log(text,"warn");
+ }catch(e){log(e.message||String(e),"bad")}
 };
 function showPreview(src){var p=$("preview");if(src){p.src=src;p.style.display="block"}else p.style.display="none"}
 showPreview($("logo").value.trim());
@@ -218,8 +136,8 @@ async function uploadLogo(file){
   body:JSON.stringify({type:blob.type,data:btoa(bin)})});
  var j=await r.json().catch(function(){return{}});
  if(!j.ok||!j.url)throw new Error(j.error||"Upload failed. Try again, or paste an image link below.");
- $("logo").value=j.url;simOk=false;$("launch").disabled=true;showPreview(j.url);
- $("uploadHint").textContent="Uploaded ✓ Logo link filled in below — Simulate when ready.";
+ $("logo").value=j.url;showPreview(j.url);
+ $("uploadHint").textContent="Uploaded ✓ Logo link filled in below — copy your launch details when ready.";
  log("Logo uploaded: "+j.url,"ok");
 }
 $("drop").onclick=function(){$("file").click()};
@@ -229,5 +147,4 @@ $("file").onchange=function(){var f=this.files[0];this.value="";
 ["dragleave","drop"].forEach(function(ev){$("drop").addEventListener(ev,function(e){e.preventDefault();$("drop").classList.remove("over")})});
 $("drop").addEventListener("drop",function(e){var f=e.dataTransfer.files[0];
  uploadLogo(f).catch(function(err){$("uploadHint").textContent="⚠ "+(err.message||err);log("Logo upload failed.\n"+(err.message||err),"bad")})});
-["name","symbol","logo","tax","devbuy","desc"].forEach(function(id){$(id).addEventListener("input",function(){simOk=false;$("launch").disabled=true})});
 </script></body></html>
