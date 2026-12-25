@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="description" content="Quiverline is an MCP control layer for AI agents on Robinhood Chain (4663) and Pons. Your agent prepares the arrows and keeps them in the quiver — Guard checks the line, simulation shows where one lands, and you decide whether to release it. $QUIVERLINE is live on Pons: 0xd3703995c9a75efc4b08523690b6610b3e1de704." />
+<meta name="description" content="Quiverline is an MCP control layer for AI agents on Robinhood Chain (4663) and Pons. Your agent prepares the arrows and keeps them in the quiver — Guard checks the line, simulation shows where one lands, and you decide whether to release it. $QUIVERLINE is live on Pons." />
 <link rel="icon" type="image/png" href="/logo.png" />
 <link rel="apple-touch-icon" href="/logo.png" />
 <link rel="preload" as="image" href="/logo.png" />
 <meta property="og:title" content="Quiverline — your agent draws, you release" />
-<meta property="og:description" content="An MCP control layer for AI agents on Robinhood Chain (4663) and Pons. Guard checks the line, simulation shows where the arrow lands, and you decide whether to release it. $QUIVERLINE is live on Pons: 0xd3703995c9a75efc4b08523690b6610b3e1de704." />
+<meta property="og:description" content="An MCP control layer for AI agents on Robinhood Chain (4663) and Pons. Guard checks the line, simulation shows where the arrow lands, and you decide whether to release it. $QUIVERLINE is live on Pons." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://quiverline.xyz/" />
 <meta property="og:image" content="https://quiverline.xyz/logo.png" />
@@ -114,11 +114,6 @@ h1 .u{color:var(--mint);border-bottom:3px solid;padding-bottom:.04em;display:inl
 .hero-jump a{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:999px;
   padding:9px 22px;font-size:15px;font-weight:500;color:#fff;text-decoration:none;background:transparent;transition:.2s;min-height:40px}
 .hero-jump a:hover{border-color:var(--mint);color:var(--mint)}
-.ca-pill{margin-top:18px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
-.ca-pill .sym{font-weight:700;color:var(--mint)}
-.ca-pill code{font-family:var(--mono);font-size:13px;color:var(--text2);border:1px solid var(--line);border-radius:999px;padding:7px 14px}
-.token-band .ca-full{font-family:var(--mono);font-size:13px;word-break:break-all;color:#fff}
-.token-band .copybtn{margin-top:14px}
 .hero .already{margin:36px 0 0;font-size:14px;color:var(--text2)}
 .mcp-box{max-width:600px;margin:16px auto 0;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 20px;min-height:54px;
   border:1px solid var(--line);background:var(--ink2);border-radius:6px;text-align:left}
@@ -1732,7 +1727,6 @@ header .brand-logo{filter:drop-shadow(0 4px 14px rgba(16,185,129,.4)) drop-shado
     <p class="lead">An MCP server for Robinhood Chain and Pons. Your agent researches and risk-checks. <b>You sign.</b></p>
     <div class="hero-cta"><a class="btn solid" href="#setup">Set up your agent</a></div>
     <div class="hero-jump"><span>Jump to:</span><nav aria-label="Jump to"><a href="#guard">Guard</a><a href="/launch.html">Launch</a><a href="#board">Board</a></nav></div>
-    <div class="ca-pill"><span class="sym">$QUIVERLINE</span><code>0xd370…e704</code><button class="copybtn" data-copy="0xd3703995c9a75efc4b08523690b6610b3e1de704" type="button">Copy CA</button></div>
     <p class="already">Already use Claude, Cursor or ChatGPT? This is the live URL you'll add.</p>
     <div class="mcp-box">
       <span class="lbl">MCP</span>
@@ -1967,7 +1961,7 @@ header .brand-logo{filter:drop-shadow(0 4px 14px rgba(16,185,129,.4)) drop-shado
         <div class="cell"><span class="k"><i id="stMcpDot"></i>Hosted MCP endpoint</span>
           <div class="v" id="stMcp">Checking the live endpoint…</div></div>
         <div class="cell"><span class="k"><i></i>$QUIVERLINE</span>
-          <div class="v">Live on Pons<small>0xd370…e704 — verify by contract, never symbol.</small></div></div>
+          <div class="v">Live on Pons<small>Verify by contract, never symbol.</small></div></div>
       </div>
       
 
@@ -2240,9 +2234,9 @@ header .brand-logo{filter:drop-shadow(0 4px 14px rgba(16,185,129,.4)) drop-shado
         <circle cx="170" cy="170" r="8" fill="#03130a"/>
       </svg>
       <span class="tag live">Live · Pons</span>
-      <h3>One contract. This one.</h3>
+      <h3>One token. Verify by contract.</h3>
       <p>Live on Pons, Robinhood Chain (4663). Creator tax 2% — traders pay 3% all-in, the creator keeps 2.7%.</p>
-      <div class="antifake"><p><b>Any other $QUIVERLINE contract is fake.</b> The official address is <span class="ca-full">0xd3703995c9a75efc4b08523690b6610b3e1de704</span></p><button class="copybtn" data-copy="0xd3703995c9a75efc4b08523690b6610b3e1de704" type="button">Copy CA</button></div>
+      <div class="antifake"><p><b>Copycat $QUIVERLINE tokens exist.</b> Verify by contract, never by symbol.</p></div>
     </div>
   </div>
 </section>
@@ -2356,7 +2350,7 @@ policy says the agent is frozen, prepare nothing and say why.</pre>
           <ul>
             <li><b>Pons charges 1% base on every trade,</b> split 0.7% to the token's creator and 0.3% to Pons. The creator's own tax sits on top and goes 100% to the creator.</li>
             <li><b>A "2% tax" token costs traders 3% all-in,</b> and the creator keeps 2.7%. Creator tax varies per token — always read the actual contract before quoting.</li>
-            <li><b>Quiverline takes no cut today.</b> The hosted read-only server is free and there's no routing fee. $QUIVERLINE (0xd370…e704) trades on Pons with a 2% creator tax. If that ever changes, it will be printed here before it's charged anywhere.</li>
+            <li><b>Quiverline takes no cut today.</b> The hosted read-only server is free and there's no routing fee. $QUIVERLINE trades on Pons with a 2% creator tax. If that ever changes, it will be printed here before it's charged anywhere.</li>
             <li><b>Gas is ETH on 4663</b> and it's yours. Read-only calls on this page cost nothing; a revoke you choose to send costs whatever the chain charges that minute.</li>
           </ul>
         </div>
@@ -2414,7 +2408,7 @@ policy says the agent is frozen, prepare nothing and say why.</pre>
         <a href="#faq">FAQ</a>
       </div>
     </div>
-    <p class="foot-note">Independent project, not affiliated with Robinhood or Pons. Guard scores are estimates, not audits; nothing here is financial advice. $QUIVERLINE doesn't exist yet — any token using the name is fake. Verify by contract, never by ticker.</p>
+    <p class="foot-note">Independent project, not affiliated with Robinhood or Pons. Guard scores are estimates, not audits; nothing here is financial advice. $QUIVERLINE is live on Pons. Verify by contract, never by ticker.</p>
     <svg class="foot-range" viewBox="0 0 1136 92" fill="none" aria-hidden="true">
       <defs><linearGradient id="fArc" x1="10" y1="80" x2="1120" y2="40" gradientUnits="userSpaceOnUse">
         <stop offset="0" stop-color="#FF6A2B"/><stop offset=".4" stop-color="#0A7A4B"/><stop offset="1" stop-color="#0A7A4B" stop-opacity=".15"/>
@@ -3383,8 +3377,8 @@ var FAQ=[
   "Seven factors from public indexer data, every point with its reason. It can't see bundle wallets or hidden taxes, so a pass means nothing obviously wrong in the market data — not \u201csafe.\u201d"],
  ["What do Pons trades cost?",
   "1% base (0.7% creator, 0.3% Pons) plus the creator's tax, all of which goes to the creator. A 2% tax token costs traders 3% all-in; the creator keeps 2.7%."],
- ["What's the official $QUIVERLINE contract?",
-  "Live on Pons: <code>0xd3703995c9a75efc4b08523690b6610b3e1de704</code>. <b>Any other $QUIVERLINE contract is fake</b> — verify by contract, never by symbol."]
+ ["Is $QUIVERLINE live?",
+  "Yes, live on Pons. <b>Copycat $QUIVERLINE tokens exist</b> — verify by contract, never by symbol."]
 ];
 $("#faqList").innerHTML=FAQ.map(function(f,i){
   return '<details'+(i===0?" open":"")+'><summary><span class="qn">Q'+(i+1)+"</span>"+esc(f[0])+'</summary><div class="ans">'+f[1]+"</div></details>";
@@ -3927,8 +3921,7 @@ $("#dcExOk").addEventListener("click",function(){
 var KNOWN_TOKENS=[
   {addr:"0x39dbed3a2bd333467115de45665cc57f813c4571",hint:"PONS"},
   {addr:"0x0bd7d308f8e1639fab988df18a8011f41eacad73",hint:"WETH"},
-  {addr:"0x5fc5360d0400a0fd4f2af552add042d716f1d168",hint:"USDG"},
-  {addr:"0xd3703995c9a75efc4b08523690b6610b3e1de704",hint:"QUIVERLINE"}
+  {addr:"0x5fc5360d0400a0fd4f2af552add042d716f1d168",hint:"USDG"}
 ];
 function fetchPrices(addrs){
   var prices={};
